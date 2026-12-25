@@ -1,0 +1,52 @@
+.document {
+  isolation: isolate;
+  background: var(--card);
+  border: 1px solid var(--border);
+  padding: clamp(1rem, 4vw, 3.25rem);
+  box-shadow: 0 12px 48px -36px color-mix(in srgb, var(--foreground) 40%, transparent);
+}
+
+.documentHeader {
+  position: relative;
+  border-block-end: 2px solid var(--foreground);
+  padding-block-end: 2rem;
+}
+
+.documentHeader::before {
+  content: "";
+  display: block;
+  width: 2.75rem;
+  height: .3rem;
+  margin-bottom: 1.4rem;
+  background: var(--primary);
+}
+
+.sectionTitle {
+  border-top: 1px solid var(--foreground);
+  padding-top: .95rem;
+}
+
+.entry {
+  break-inside: avoid;
+}
+
+@media print {
+  .document {
+    --foreground: #111;
+    --muted-foreground: #444;
+    --border: #ccc;
+    --primary: #222;
+    --card: #fff;
+    --background: #fff;
+    border: none;
+    box-shadow: none;
+    padding: 0;
+    color: #111;
+    background: #fff;
+  }
+
+  .documentHeader::before { display: none; }
+  .documentHeader { padding-bottom: .75rem; }
+  .entry { break-inside: avoid; }
+  .sectionTitle { break-after: avoid; padding-top: .5rem; }
+}

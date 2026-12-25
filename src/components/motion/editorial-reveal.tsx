@@ -17,9 +17,9 @@ export function EditorialReveal({
 
   return (
     <motion.div
-      initial={prefersReducedMotion ? false : { y: 4 }}
+      initial={{ y: 0 }}
       whileInView={
-        prefersReducedMotion ? undefined : { y: 0 }
+        prefersReducedMotion ? undefined : { y: [4, 0] }
       }
       viewport={{ once: true, amount: 0.05 }}
       transition={{

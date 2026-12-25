@@ -4,7 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { motion, useReducedMotion } from "motion/react";
-import { List, MagnifyingGlass } from "@phosphor-icons/react";
+import { List, MagnifyingGlass, X } from "@phosphor-icons/react";
 import { ThemeToggle } from "@/components/layout/theme-toggle";
 import {
   GlobalSearchDialog,
@@ -14,6 +14,7 @@ import { Button } from "@/components/ui/button";
 import {
   Sheet,
   SheetContent,
+  SheetClose,
   SheetHeader,
   SheetTitle,
   SheetTrigger,
@@ -61,12 +62,14 @@ export function Navbar({
   const prefersReducedMotion = useReducedMotion();
   const [searchOpen, setSearchOpen] = useState(false);
   const [searchReady, setSearchReady] = useState(false);
+  const [mobileOpen, setMobileOpen] = useState(false);
   const locale = localeFromPathname(pathname);
   const labels = labelsByLocale[locale];
   const ui = PUBLIC_UI[locale];
   const homeHref = publicPath(locale, "/");
   const resumeHref = publicPath(locale, "/resume");
   const localeHref = switchLocalePath(pathname);
+  const monogram = siteName.trim().split(/\s+/).map((part) => part.at(0)).filter(Boolean).slice(0, 3).join("").toUpperCase();
 
   useEffect(() => {
     const handleShortcut = (event: KeyboardEvent) => {
@@ -94,9 +97,13 @@ export function Navbar({
       >
         <Link
           href={homeHref}
-          className="min-w-0 truncate font-display text-sm font-semibold tracking-tight text-foreground"
+          className="flex min-w-0 items-center gap-2.5 font-display text-sm font-semibold tracking-tight text-foreground"
+          aria-current={pathname === homeHref ? "page" : undefined}
+          aria-label={siteName}
         >
-          {siteName}
+          <span aria-hidden="true" className="h-7 w-1 shrink-0 bg-primary" />
+          <span aria-hidden="true" className="min-[460px]:hidden text-base tracking-tight">{monogram || siteName}</span>
+          <span aria-hidden="true" className="hidden min-w-0 truncate min-[460px]:inline">{siteName}</span>
         </Link>
 
         <div className="hidden items-center gap-1 lg:flex">
@@ -142,6 +149,7 @@ export function Navbar({
           <Button
             variant="ghost"
             size="sm"
+            className="min-h-11"
             onClick={() => setSearchOpen(true)}
             disabled={!searchReady}
             aria-keyshortcuts="Control+K Meta+K"
@@ -153,7 +161,7 @@ export function Navbar({
           <a
             href={localeHref}
             hrefLang={locale === "en" ? "id" : "en"}
-            className="rounded-md px-2 py-2 text-xs font-medium text-muted-foreground hover:text-foreground"
+            className="flex min-h-11 min-w-11 items-center justify-center rounded-md px-2 text-xs font-medium text-muted-foreground hover:text-foreground"
             aria-label={ui.switchLanguage}
           >
             {locale === "en" ? "ID" : "EN"}
@@ -162,6 +170,8 @@ export function Navbar({
           <Button
             variant="outline"
             size="sm"
+            className="min-h-11 px-3"
+            aria-current={pathname === resumeHref ? "page" : undefined}
             render={<Link href={resumeHref} />}
             nativeButton={false}
           >
@@ -190,7 +200,7 @@ export function Navbar({
             {locale === "en" ? "ID" : "EN"}
           </a>
           <ThemeToggle locale={locale} />
-          <Sheet>
+          <Sheet open={mobileOpen} onOpenChange={setMobileOpen}>
             <SheetTrigger
               render={
                 <Button variant="ghost" size="icon" className="size-11" aria-label={ui.navigation} />
@@ -200,10 +210,12 @@ export function Navbar({
             </SheetTrigger>
             <SheetContent
               side="right"
+              showCloseButton={false}
               className="w-[min(92vw,360px)] overflow-y-auto p-0"
             >
-              <SheetHeader className="border-b border-border px-5 py-5 text-left">
-                <SheetTitle>{siteName}</SheetTitle>
+              <SheetHeader className="relative border-b border-border px-5 py-5 pr-16 text-left">
+                <SheetTitle className="font-display text-xl leading-tight">{siteName}</SheetTitle>
+                <SheetClose render={<Button variant="ghost" size="icon" className="absolute right-3 top-3 size-11" aria-label={locale === "id" ? "Tutup navigasi" : "Close navigation"} />}><X className="size-5" /></SheetClose>
               </SheetHeader>
 
               <div className="space-y-8 p-5">
@@ -217,9 +229,10 @@ export function Navbar({
                         <li key={item.key}>
                           <Link
                             href={href}
+                            onClick={() => setMobileOpen(false)}
                             aria-current={active ? "page" : undefined}
                             className={cn(
-                              "flex min-h-12 items-center border-l-2 px-3 text-base transition-colors duration-150",
+                              "flex min-h-14 items-center border-l-2 px-3 font-display text-xl font-medium transition-colors duration-150",
                               active
                                 ? "border-primary text-foreground"
                                 : "border-transparent text-foreground hover:border-border"
@@ -233,7 +246,9 @@ export function Navbar({
                     <li>
                       <Link
                         href={resumeHref}
-                        className="flex min-h-12 items-center text-base text-foreground"
+                        onClick={() => setMobileOpen(false)}
+                        aria-current={pathname === resumeHref ? "page" : undefined}
+                        className={cn("flex min-h-14 items-center border-l-2 px-3 font-display text-xl font-medium text-foreground", pathname === resumeHref ? "border-primary" : "border-transparent hover:border-border")}
                       >
                         {labels.resume}
                       </Link>
