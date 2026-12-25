@@ -1,3 +1,4 @@
+import { readBoundedJsonRequest } from "@/lib/request-json";
 import { restoreContentRevision } from "./restore-revision.repository";
 import { revalidateTag } from "next/cache";
 import { NextResponse } from "next/server";
@@ -13,7 +14,11 @@ export async function restoreRevision(request: Request) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
 
-  const parsed = requestSchema.safeParse(await request.json());
+  const body = await readBoundedJsonRequest(request);
+  if (body.kind === "too-large") {
+    return NextResponse.json({ error: "Request is too large" }, { status: 413 });
+  }
+  const parsed = requestSchema.safeParse(body.kind === "ok" ? body.value : null);
   if (!parsed.success) {
     return NextResponse.json({ error: "Invalid revision request" }, { status: 400 });
   }
@@ -21,6 +26,9 @@ export async function restoreRevision(request: Request) {
   const outcome = await restoreContentRevision(admin.supabase, parsed.data.revisionId);
   if (outcome.kind === "not-found") {
     return NextResponse.json({ error: "Revision not found" }, { status: 404 });
+  }
+  if (outcome.kind === "target-not-found") {
+    return NextResponse.json({ error: "Revision target not found" }, { status: 404 });
   }
   if (outcome.kind === "unsupported") {
     return NextResponse.json({ error: "Unsupported revision type" }, { status: 400 });

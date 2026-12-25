@@ -1,3 +1,4 @@
+import { resolvePublishedCollection } from "./published-collection";
 import { unstable_cache } from "next/cache";
 import { createPublicClient } from "@/lib/supabase/public";
 import {
@@ -266,7 +267,7 @@ async function getLegacyWorkCollection() {
     .order("featured", { ascending: false })
     .order("sort_order", { ascending: true });
 
-  if (error || !data) return [];
+  if (error || !data) return null;
 
   return data.map(
     (item): PublicWork => ({
@@ -312,8 +313,7 @@ async function getLegacyWorkCollection() {
 
 async function getPublicWorkUncached(locale: Locale = "en") {
   const v2 = await getV2WorkCollection(locale);
-  if (v2 !== null) return v2;
-  return locale === "en" ? getLegacyWorkCollection() : [];
+  return resolvePublishedCollection(v2, locale, getLegacyWorkCollection);
 }
 
 async function getPublicWorkDetailUncached(
@@ -531,7 +531,7 @@ async function getLegacyInsights() {
     .eq("status", "published")
     .order("published_at", { ascending: false });
 
-  if (error || !data) return [];
+  if (error || !data) return null;
 
   return data.map(
     (item): PublicInsight => ({
@@ -553,8 +553,7 @@ async function getLegacyInsights() {
 
 async function getPublicInsightsUncached(locale: Locale = "en") {
   const v2 = await getV2Insights(locale);
-  if (v2 !== null) return v2;
-  return locale === "en" ? getLegacyInsights() : [];
+  return resolvePublishedCollection(v2, locale, getLegacyInsights);
 }
 
 async function getPublicInsightDetailUncached(
@@ -769,7 +768,7 @@ async function getContentRedirectUncached(
 
 const publicWorkCached = unstable_cache(
   getPublicWorkUncached,
-  ["public-work"],
+  ["public-work-availability"],
   {
     revalidate: PUBLIC_CONTENT_REVALIDATE_SECONDS,
     tags: [PUBLIC_CONTENT_CACHE_TAG],
@@ -787,7 +786,7 @@ const publicWorkDetailCached = unstable_cache(
 
 const publicInsightsCached = unstable_cache(
   getPublicInsightsUncached,
-  ["public-insights"],
+  ["public-insights-availability"],
   {
     revalidate: PUBLIC_CONTENT_REVALIDATE_SECONDS,
     tags: [PUBLIC_CONTENT_CACHE_TAG],
@@ -848,8 +847,12 @@ const contentRedirectCached = unstable_cache(
   }
 );
 
-export async function getPublicWork(locale: Locale = "en") {
+export async function getPublicWorkResult(locale: Locale = "en") {
   return publicWorkCached(locale);
+}
+
+export async function getPublicWork(locale: Locale = "en") {
+  return (await getPublicWorkResult(locale)).items;
 }
 
 export async function getPublicWorkDetail(
@@ -859,8 +862,12 @@ export async function getPublicWorkDetail(
   return publicWorkDetailCached(slug, locale);
 }
 
-export async function getPublicInsights(locale: Locale = "en") {
+export async function getPublicInsightsResult(locale: Locale = "en") {
   return publicInsightsCached(locale);
+}
+
+export async function getPublicInsights(locale: Locale = "en") {
+  return (await getPublicInsightsResult(locale)).items;
 }
 
 export async function getPublicInsightDetail(

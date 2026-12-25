@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { getSiteCopy } from "@/lib/content/site-content-server";
-import { getPublicWork } from "@/lib/content/public-content";
+import { getPublicWorkResult } from "@/lib/content/public-content";
 import {
   PUBLIC_UI,
   alternateLanguages,
@@ -42,10 +42,11 @@ export default async function ProjectsPage({ searchParams }: Props) {
   const { locale: rawLocale } = await searchParams;
   const locale = localeFromValue(rawLocale);
   const ui = PUBLIC_UI[locale];
-  const [copy, work] = await Promise.all([
+  const [copy, result] = await Promise.all([
     getSiteCopy(locale),
-    getPublicWork(locale),
+    getPublicWorkResult(locale),
   ]);
+  const work = result.items;
 
   return (
     <div className="editorial-container py-16 md:py-24">
@@ -116,7 +117,7 @@ export default async function ProjectsPage({ searchParams }: Props) {
         </EditorialReveal>
       ) : (
         <div className="mt-14 border-y border-dashed border-border py-12">
-          <p className="text-sm text-muted-foreground">{ui.noWork}</p>
+          <p className="text-sm text-muted-foreground">{result.available ? ui.noWork : ui.contentUnavailable}</p>
         </div>
       )}
     </div>

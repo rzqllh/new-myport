@@ -1,3 +1,4 @@
+import { readBoundedJsonRequest } from "@/lib/request-json";
 import { getGeminiApiKey } from "@/config/env.server";
 import { generateGroundedAnswer } from "./chat.service";
 import { GoogleGenAI } from "@google/genai";
@@ -45,15 +46,14 @@ export async function postChat(req: Request) {
       );
     }
 
-    const contentLength = Number(req.headers.get("content-length") || "0");
-    if (Number.isFinite(contentLength) && contentLength > 32_768) {
+    const body = await readBoundedJsonRequest(req);
+    if (body.kind === "too-large") {
       return json(
         { error: "Request is too large.", code: "PAYLOAD_TOO_LARGE" },
         413
       );
     }
-
-    const parsed = chatRequestSchema.safeParse(await req.json());
+    const parsed = chatRequestSchema.safeParse(body.kind === "ok" ? body.value : null);
 
     if (!parsed.success) {
       return json(

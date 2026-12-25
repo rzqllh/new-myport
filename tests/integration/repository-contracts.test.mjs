@@ -199,8 +199,10 @@ test("sitemap uses canonical bilingual CMS routes without hardcoded content fall
 test("bilingual public rendering never falls back to legacy English content for Indonesian routes", () => {
   const content = read("src/lib/content/public-content.ts");
 
-  assert.match(content, /locale === "en" \? getLegacyWorkCollection\(\) : \[\]/);
-  assert.match(content, /locale === "en" \? getLegacyInsights\(\) : \[\]/);
+  const collection = read("src/lib/content/published-collection.ts");
+  assert.match(content, /resolvePublishedCollection\(v2, locale, getLegacyWorkCollection\)/);
+  assert.match(content, /resolvePublishedCollection\(v2, locale, getLegacyInsights\)/);
+  assert.match(collection, /locale !== "en"/);
   assert.match(content, /if \(locale === "id"\) return \[\]/);
 });
 
