@@ -53,6 +53,8 @@ test.describe("release-critical public flows", () => {
 
   test("keyboard search opens and can navigate to a core destination", async ({ page }) => {
     await page.goto("/");
+    // The shortcut cannot fire until the navigation has installed its listener.
+    await expect(page.getByRole("button", { name: "Search", exact: true })).toBeEnabled();
     await page.keyboard.press("Control+K");
 
     const dialog = page.getByRole("dialog");

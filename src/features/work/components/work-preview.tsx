@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ArrowUpRight } from "@phosphor-icons/react/dist/ssr";
+import { ArrowRight } from "@phosphor-icons/react/dist/ssr";
 import type { PublicWork } from "@/lib/content/public-content";
 import { publicPath } from "@/lib/content/public-routes";
 import type { Locale } from "@/types/content";
@@ -25,7 +25,7 @@ export function WorkPreview({
           className="group inline-flex items-baseline gap-2 break-words transition-colors duration-150 hover:text-primary focus-visible:text-primary"
         >
           <span>{item.title}</span>
-          <ArrowUpRight aria-hidden="true" className="size-4 shrink-0 text-muted-foreground group-hover:text-primary" />
+          <ArrowRight aria-hidden="true" className="size-4 shrink-0 text-muted-foreground group-hover:text-primary" />
         </Link>
       </Heading>
       {item.role ? <p className="mt-2 text-sm font-medium text-muted-foreground">{item.role}</p> : null}

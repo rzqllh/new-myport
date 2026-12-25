@@ -60,6 +60,7 @@ export function Navbar({
   const pathname = usePathname();
   const prefersReducedMotion = useReducedMotion();
   const [searchOpen, setSearchOpen] = useState(false);
+  const [searchReady, setSearchReady] = useState(false);
   const locale = localeFromPathname(pathname);
   const labels = labelsByLocale[locale];
   const ui = PUBLIC_UI[locale];
@@ -76,6 +77,9 @@ export function Navbar({
     };
 
     window.addEventListener("keydown", handleShortcut);
+    // The control is ready only after its global shortcut is registered.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    setSearchReady(true);
     return () => window.removeEventListener("keydown", handleShortcut);
   }, []);
 
@@ -139,6 +143,8 @@ export function Navbar({
             variant="ghost"
             size="sm"
             onClick={() => setSearchOpen(true)}
+            disabled={!searchReady}
+            aria-keyshortcuts="Control+K Meta+K"
             aria-label={ui.searchOpen}
           >
             <MagnifyingGlass className="size-4" />
@@ -169,6 +175,8 @@ export function Navbar({
             size="icon"
             className="size-11"
             onClick={() => setSearchOpen(true)}
+            disabled={!searchReady}
+            aria-keyshortcuts="Control+K Meta+K"
             aria-label={ui.searchOpen}
           >
             <MagnifyingGlass className="size-5" />
