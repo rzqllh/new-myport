@@ -1,3 +1,4 @@
+import { getSupabaseEnv } from "@/config/env";
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 
@@ -16,9 +17,10 @@ export async function proxy(request: NextRequest) {
 
   let supabaseResponse = nextResponse();
 
+  const { url, key } = getSupabaseEnv();
   const supabase = createServerClient(
-    process.env.NEXT_PUBLIC_SUPABASE_URL!,
-    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
+    url,
+    key,
     {
       cookies: {
         getAll() {

@@ -6,12 +6,12 @@ import {
   Star,
 } from "@phosphor-icons/react/dist/ssr";
 import { createClient } from "@/lib/supabase/server";
-import { AdminPageHeader } from "@/components/admin/admin-page-header";
+import { AdminPageHeader } from "@/features/admin";
 import {
   AdminEmptyState,
   AdminErrorState,
-} from "@/components/admin/admin-states";
-import { DeleteProjectButton } from "@/components/admin/delete-project-button";
+} from "@/features/admin";
+import { DeleteProjectButton } from "@/features/admin";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 

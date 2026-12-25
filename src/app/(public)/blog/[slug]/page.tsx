@@ -1,3 +1,5 @@
+import { optionalPublishedItem } from "@/lib/content/published-collection";
+import { getSiteUrl } from "@/config/env";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound, permanentRedirect } from "next/navigation";
@@ -29,11 +31,12 @@ export async function generateMetadata({
   ]);
   const locale = localeFromValue(rawLocale);
 
-  const [requested, english, indonesian] = await Promise.all([
+  const [requested, alternate] = await Promise.all([
     getPublicInsightDetail(slug, locale),
-    getPublicInsightDetail(slug, "en"),
-    getPublicInsightDetail(slug, "id"),
+    optionalPublishedItem(() => getPublicInsightDetail(slug, locale === "en" ? "id" : "en")),
   ]);
+  const english = locale === "en" ? requested : alternate;
+  const indonesian = locale === "id" ? requested : alternate;
 
   if (!requested) {
     if (locale === "id" && english) {
@@ -138,7 +141,7 @@ export default async function BlogPostPage({
     : null;
 
   const baseUrl = (
-    process.env.NEXT_PUBLIC_SITE_URL ?? "https://rzqllh-port.vercel.app"
+    getSiteUrl("https://rzqllh-port.vercel.app")
   ).replace(/\/$/, "");
   const canonicalPath = publicPath(locale, `/insights/${insight.slug}`);
 

@@ -7,8 +7,8 @@ import {
   localeFromValue,
   publicPath,
 } from "@/lib/content/public-routes";
-import { ContactForm } from "@/components/contact-form";
-import { CopyEmailButton } from "@/components/copy-email-button";
+import { ContactForm } from "@/features/contact";
+import { CopyEmailButton } from "@/features/contact";
 import { EditorialReveal } from "@/components/motion/editorial-reveal";
 
 interface Props {

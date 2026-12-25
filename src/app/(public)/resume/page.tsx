@@ -16,7 +16,7 @@ import {
   publicPath,
 } from "@/lib/content/public-routes";
 import type { Locale } from "@/types/content";
-import { ResumePrintButton } from "@/components/resume-print-button";
+import { ResumePrintButton } from "@/features/resume";
 
 interface Props {
   searchParams: Promise<{ locale?: string }>;

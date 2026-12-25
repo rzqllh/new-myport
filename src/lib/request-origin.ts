@@ -1,3 +1,5 @@
+import { configuredOriginValues } from "../config/env.server.ts";
+
 function normalizeOrigin(value: string | null | undefined) {
   const trimmed = value?.trim();
   if (!trimmed) return null;
@@ -13,11 +15,7 @@ function normalizeOrigin(value: string | null | undefined) {
 }
 
 function configuredOrigins() {
-  return [
-    process.env.NEXT_PUBLIC_SITE_URL,
-    process.env.VERCEL_PROJECT_PRODUCTION_URL,
-    process.env.VERCEL_URL,
-  ]
+  return configuredOriginValues()
     .map(normalizeOrigin)
     .filter((value): value is string => Boolean(value));
 }

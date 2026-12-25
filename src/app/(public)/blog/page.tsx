@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { getSiteCopy } from "@/lib/content/site-content-server";
-import { getPublicInsights } from "@/lib/content/public-content";
+import { getPublicInsightsResult } from "@/lib/content/public-content";
 import {
   PUBLIC_UI,
   alternateLanguages,
@@ -42,10 +42,11 @@ export default async function BlogPage({ searchParams }: Props) {
   const { locale: rawLocale } = await searchParams;
   const locale = localeFromValue(rawLocale);
   const ui = PUBLIC_UI[locale];
-  const [copy, insights] = await Promise.all([
+  const [copy, result] = await Promise.all([
     getSiteCopy(locale),
-    getPublicInsights(locale),
+    getPublicInsightsResult(locale),
   ]);
+  const insights = result.items;
 
   return (
     <div className="editorial-container py-16 md:py-24">
@@ -109,7 +110,7 @@ export default async function BlogPage({ searchParams }: Props) {
         </EditorialReveal>
       ) : (
         <div className="mt-14 border-y border-dashed border-border py-12">
-          <p className="text-sm text-muted-foreground">{ui.noInsights}</p>
+          <p className="text-sm text-muted-foreground">{result.available ? ui.noInsights : ui.contentUnavailable}</p>
         </div>
       )}
     </div>

@@ -1,6 +1,6 @@
 import { createClient } from "@/lib/supabase/server";
 import { isV2SchemaUnavailable } from "@/lib/content/schema-compat";
-import { ExperienceClient, type ExperienceEditorItem } from "./experience-client";
+import { ExperienceClient, type ExperienceEditorItem } from "@/features/admin";
 
 export const metadata = {
   title: "Experience — Admin",

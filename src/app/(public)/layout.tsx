@@ -5,12 +5,12 @@ import {
   getPublicWork,
 } from "@/lib/content/public-content";
 import { publicPath } from "@/lib/content/public-routes";
-import { Navbar } from "@/components/layout/navbar";
+import { Navbar } from "@/features/navigation";
 import { Footer } from "@/components/layout/footer";
 import { SkipLink } from "@/components/layout/skip-link";
 import { PageTransition } from "@/components/layout/page-transition";
-import { DeferredChatWidget } from "@/components/deferred-chat-widget";
-import type { PublicSearchItem } from "@/components/public-search";
+import { DeferredChatWidget } from "@/features/assistant";
+import type { PublicSearchItem } from "@/features/search";
 import { SITE_NAME, SITE_TAGLINE } from "@/lib/constants";
 import type { Locale } from "@/types/content";
 

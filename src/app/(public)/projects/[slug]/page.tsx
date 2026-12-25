@@ -1,3 +1,4 @@
+import { optionalPublishedItem } from "@/lib/content/published-collection";
 /* eslint-disable @next/next/no-img-element */
 import type { Metadata } from "next";
 import Link from "next/link";
@@ -167,11 +168,12 @@ export async function generateMetadata({
   ]);
   const locale = localeFromValue(rawLocale);
 
-  const [requested, english, indonesian] = await Promise.all([
+  const [requested, alternate] = await Promise.all([
     getPublicWorkDetail(slug, locale),
-    getPublicWorkDetail(slug, "en"),
-    getPublicWorkDetail(slug, "id"),
+    optionalPublishedItem(() => getPublicWorkDetail(slug, locale === "en" ? "id" : "en")),
   ]);
+  const english = locale === "en" ? requested : alternate;
+  const indonesian = locale === "id" ? requested : alternate;
 
   if (!requested) {
     if (locale === "id" && english) {
