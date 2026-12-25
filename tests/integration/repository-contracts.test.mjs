@@ -206,6 +206,18 @@ test("bilingual public rendering never falls back to legacy English content for 
   assert.match(content, /if \(locale === "id"\) return \[\]/);
 });
 
+test("legacy Work compatibility labels the English archive without advertising it as an Indonesian translation", () => {
+  const index = read("src/app/(public)/projects/page.tsx");
+  const detail = read("src/app/(public)/projects/[slug]/page.tsx");
+  assert.match(index, /resolveWorkIndexPresentation/);
+  assert.match(index, /Daftar berikut ditampilkan dalam bahasa Inggris/);
+  assert.match(index, /lang=\{fallback \? "en" : undefined\}/);
+  assert.match(index, /publicPath\(contentLocale,/);
+  assert.match(index, /robots: \{ index: false, follow: true \}/);
+  assert.match(index, /alternateLanguages\("\/work", \{ id: !fallback \}\)/);
+  assert.match(detail, /readLocalizedWorkDetail/);
+});
+
 test("localized pages use canonical work and insights paths with alternate-language metadata", () => {
   const paths = [
     "src/app/(public)/page.tsx",

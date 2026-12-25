@@ -1,0 +1,7 @@
+{
+  "git": {
+    "deploymentEnabled": {
+      "fix/legacy-work-language-availability-20261225": false
+    }
+  }
+}

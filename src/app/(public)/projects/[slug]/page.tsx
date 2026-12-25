@@ -1,4 +1,4 @@
-import { optionalPublishedItem } from "@/lib/content/published-collection";
+import { optionalPublishedItem, readLocalizedWorkDetail } from "@/lib/content/published-collection";
 /* eslint-disable @next/next/no-img-element */
 import type { Metadata } from "next";
 import Link from "next/link";
@@ -158,6 +158,10 @@ function TranslationUnavailable({
   );
 }
 
+function readWorkForLocale(slug: string, locale: Locale) {
+  return readLocalizedWorkDetail(locale, () => getPublicWorkDetail(slug, locale), () => getPublicWorkDetail(slug, "en"));
+}
+
 export async function generateMetadata({
   params,
   searchParams,
@@ -169,7 +173,7 @@ export async function generateMetadata({
   const locale = localeFromValue(rawLocale);
 
   const [requested, alternate] = await Promise.all([
-    getPublicWorkDetail(slug, locale),
+    readWorkForLocale(slug, locale),
     optionalPublishedItem(() => getPublicWorkDetail(slug, locale === "en" ? "id" : "en")),
   ]);
   const english = locale === "en" ? requested : alternate;
@@ -233,7 +237,7 @@ export default async function ProjectDetailPage({
   const ui = PUBLIC_UI[locale];
 
   const [work, collection] = await Promise.all([
-    getPublicWorkDetail(slug, locale),
+    readWorkForLocale(slug, locale),
     getPublicWork(locale),
   ]);
 
