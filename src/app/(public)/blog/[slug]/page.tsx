@@ -176,7 +176,7 @@ export default async function BlogPostPage({
         </Link>
 
         <div className="mt-10 max-w-5xl">
-          <h1 className="font-display text-5xl font-semibold tracking-[-0.05em] sm:text-6xl lg:text-7xl">
+          <h1 className="font-display text-4xl font-semibold tracking-[-0.04em] sm:text-5xl lg:text-6xl">
             {insight.title}
           </h1>
 
@@ -212,7 +212,7 @@ export default async function BlogPostPage({
         <div className="mx-auto max-w-[760px]">
           {insight.bodyHtml ? (
             <div
-              className="prose prose-lg prose-neutral max-w-none dark:prose-invert prose-headings:font-display prose-headings:font-semibold prose-headings:tracking-tight prose-a:text-primary prose-a:underline prose-a:underline-offset-4 prose-img:my-10 prose-img:w-[calc(100%+4rem)] prose-img:max-w-none prose-img:-ml-8 prose-pre:overflow-x-auto prose-table:block prose-table:overflow-x-auto"
+              className="prose prose-lg prose-neutral max-w-none dark:prose-invert prose-headings:font-display prose-headings:font-semibold prose-headings:tracking-tight prose-a:text-primary prose-a:underline prose-a:underline-offset-4 prose-img:my-10 prose-img:w-full prose-img:max-w-full lg:prose-img:w-[calc(100%+4rem)] lg:prose-img:max-w-none lg:prose-img:-ml-8 prose-pre:overflow-x-auto prose-table:block prose-table:overflow-x-auto"
               dangerouslySetInnerHTML={{ __html: insight.bodyHtml }}
             />
           ) : (

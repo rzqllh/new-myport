@@ -82,7 +82,7 @@ export default async function AboutPage({ searchParams }: Props) {
   return (
     <div className="editorial-container py-16 md:py-24">
       <EditorialReveal>
-        <header className="grid gap-10 border-b border-border pb-14 lg:grid-cols-[minmax(0,1fr)_320px] lg:gap-16">
+        <header className={about.photoUrl && profileImage ? "grid gap-10 border-b border-border pb-12 lg:grid-cols-[minmax(0,1fr)_240px] lg:gap-12" : "border-b border-border pb-12"}>
         <div className="max-w-4xl">
           <h1 className="font-display text-5xl font-semibold tracking-[-0.045em] sm:text-6xl">
             {copy["about.intro"].title}
@@ -177,7 +177,8 @@ export default async function AboutPage({ searchParams }: Props) {
               <p>
                 {locale === "id"
                   ? "Narasi profil Bahasa Indonesia belum dipublikasikan."
-                  : "Detailed profile copy has not been published in the CMS yet."}
+                  : "Profile details are not available yet."}
+                {locale === "id" ? (<>{" "}<Link href="/about" hrefLang="en" className="font-medium text-primary hover:underline">{ui.viewEnglishVersion}</Link></>) : null}
               </p>
             ) : null}
           </div>
@@ -248,7 +249,8 @@ export default async function AboutPage({ searchParams }: Props) {
                 <div key={capability.id} className="border-t border-border pt-4">
                   <h3 className="text-sm font-medium">{capability.name}</h3>
                   <p className="mt-1 text-xs capitalize text-muted-foreground">
-                    {capability.category.replace("-", " ")} · {capability.level}
+                    {capability.category.replace("-", " ")}
+                    {capability.level ? ` · ${capability.level}` : null}
                   </p>
                   {capability.description ? (
                     <p className="mt-2 text-sm leading-6 text-muted-foreground">

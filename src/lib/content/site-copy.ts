@@ -150,20 +150,20 @@ const en: SiteCopyBundle = {
     status: "",
     name: "Hafizh Rizqullah Prasetya",
     positioning:
-      "IT project management with hands-on experience in product development and technical implementation.",
+      "I coordinate IT and network infrastructure projects and build web products.",
     primary_cta: "View work",
     secondary_cta: "Resume",
   },
   "home.work": {
     title: "Selected work",
     intro:
-      "A selection of project delivery, product, engineering, and research work with enough context to show what was actually done.",
+      "Web products, development tools and research I have worked on.",
     cta: "View all work",
   },
   "home.capabilities": {
     title: "How I work",
     intro:
-      "My role is centered on project delivery, while product and technical experience helps me clarify requirements, follow issues, and work more effectively with implementation teams.",
+      "I track project milestones and risks, clarify requirements and work with implementation teams. I also design and develop web products.",
   },
   "home.insights": {
     title: "Insights",
@@ -184,7 +184,7 @@ const en: SiteCopyBundle = {
   "work.index": {
     title: "Work",
     intro:
-      "Selected work across project delivery, product systems, engineering, and research.",
+      "Projects, tools and research, with a description of what I built or studied.",
   },
   "insights.index": {
     title: "Insights",
@@ -194,12 +194,12 @@ const en: SiteCopyBundle = {
   "contact.intro": {
     title: "Contact",
     intro:
-      "For relevant project, product, or technical conversations, use the form or reach out directly by email.",
+      "For project, product or engineering discussions, send a message or email me.",
   },
   footer: {
-    heading: "Have a relevant project or role in mind?",
+    heading: "Let's talk.",
     body:
-      "I am open to conversations around IT project delivery, product work, and technical implementation where my experience is relevant.",
+      "Open to discussions about IT project delivery, web development and UI/UX.",
     contact_cta: "Contact me",
     resume_cta: "View resume",
   },
@@ -217,20 +217,20 @@ const id: SiteCopyBundle = {
     status: "",
     name: "Hafizh Rizqullah Prasetya",
     positioning:
-      "Berfokus di pengelolaan proyek IT, dengan pengalaman langsung di pengembangan produk dan implementasi teknis.",
+      "Saya mengoordinasikan proyek IT dan infrastruktur jaringan, sekaligus mengembangkan produk web.",
     primary_cta: "Lihat karya",
     secondary_cta: "CV",
   },
   "home.work": {
     title: "Pilihan karya",
     intro:
-      "Beberapa pekerjaan di pengelolaan proyek, produk, engineering, dan riset yang dilengkapi konteks mengenai apa yang benar-benar dikerjakan.",
+      "Produk web, alat pengembangan, dan riset yang saya kerjakan.",
     cta: "Lihat semua karya",
   },
   "home.capabilities": {
     title: "Cara saya bekerja",
     intro:
-      "Fokus utama saya ada di pengelolaan dan delivery proyek. Pengalaman di sisi produk dan teknis membantu saya merapikan kebutuhan, menindaklanjuti isu, dan bekerja lebih efektif dengan tim implementasi.",
+      "Saya memantau milestone dan risiko proyek, merapikan kebutuhan, dan berkoordinasi dengan tim implementasi. Saya juga merancang dan mengembangkan produk web.",
   },
   "home.insights": {
     title: "Insight",
@@ -251,7 +251,7 @@ const id: SiteCopyBundle = {
   "work.index": {
     title: "Karya",
     intro:
-      "Pilihan pekerjaan di pengelolaan proyek, pengembangan produk dan sistem, engineering, serta riset.",
+      "Proyek, alat pengembangan, dan riset, beserta penjelasan pekerjaan yang saya lakukan.",
   },
   "insights.index": {
     title: "Insight",
@@ -261,12 +261,12 @@ const id: SiteCopyBundle = {
   "contact.intro": {
     title: "Kontak",
     intro:
-      "Untuk diskusi terkait proyek, produk, atau pekerjaan teknis yang relevan, gunakan formulir atau hubungi saya langsung melalui email.",
+      "Untuk diskusi proyek, produk, atau pekerjaan teknis, kirim pesan atau hubungi saya melalui email.",
   },
   footer: {
-    heading: "Ada proyek atau peran yang relevan?",
+    heading: "Mari berdiskusi.",
     body:
-      "Saya terbuka untuk diskusi seputar delivery proyek IT, pekerjaan produk, dan implementasi teknis yang sesuai dengan pengalaman saya.",
+      "Terbuka untuk diskusi tentang delivery proyek IT, pengembangan web, dan UI/UX.",
     contact_cta: "Hubungi saya",
     resume_cta: "Lihat CV",
   },

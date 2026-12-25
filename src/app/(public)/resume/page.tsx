@@ -128,8 +128,13 @@ export default async function ResumePage({ searchParams }: Props) {
         </div>
 
         {about.bio ? (
-          <p className="mt-7 max-w-3xl text-sm leading-7 text-muted-foreground">
+          <p className="mt-7 max-w-3xl whitespace-pre-line text-sm leading-7 text-muted-foreground">
             {about.bio}
+          </p>
+        ) : locale === "id" ? (
+          <p className="mt-5 text-sm text-muted-foreground">
+            CV berbahasa Indonesia belum lengkap.{" "}
+            <Link className="font-medium text-primary hover:underline" href="/resume" hrefLang="en">{ui.viewEnglishVersion}</Link>
           </p>
         ) : null}
       </header>
@@ -216,8 +221,8 @@ export default async function ResumePage({ searchParams }: Props) {
                   <li key={capability.id}>
                     <p className="text-sm font-medium">{capability.name}</p>
                     <p className="text-xs capitalize text-muted-foreground">
-                      {capability.category.replace("-", " ")} ·{" "}
-                      {capability.level}
+                      {capability.category.replace("-", " ")}
+                      {capability.level ? ` · ${capability.level}` : null}
                     </p>
                   </li>
                 ))}

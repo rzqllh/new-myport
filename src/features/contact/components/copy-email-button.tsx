@@ -3,29 +3,33 @@
 import { useState } from "react";
 import { EnvelopeSimple, Check, Copy } from "@phosphor-icons/react";
 import { cn } from "@/lib/utils";
+import type { Locale } from "@/types/content";
 
 interface CopyEmailButtonProps {
-  email?: string;
+  email: string;
+  locale?: Locale;
   className?: string;
   variant?: "button" | "badge" | "icon";
 }
 
 export function CopyEmailButton({
-  email = "hrizqullah484@gmail.com",
+  email,
+  locale = "en",
   className,
   variant = "button",
 }: CopyEmailButtonProps) {
-  const [copied, setCopied] = useState(false);
+  const [status, setStatus] = useState<"idle" | "copied" | "failed">("idle");
+  const copied = status === "copied";
+  const labels = locale === "id" ? { copy: "Salin email", copied: "Email disalin", failed: "Tidak dapat menyalin. Salin alamat email secara manual." } : { copy: "Copy email", copied: "Email copied", failed: "Could not copy. Copy the email address manually." };
 
   const handleCopy = async (e: React.MouseEvent) => {
     e.preventDefault();
     try {
       await navigator.clipboard.writeText(email);
-      setCopied(true);
-      setTimeout(() => setCopied(false), 2000);
+      setStatus("copied");
+      setTimeout(() => setStatus("idle"), 2000);
     } catch {
-      // Fallback
-      window.location.href = `mailto:${email}`;
+      setStatus("failed");
     }
   };
 
@@ -34,10 +38,10 @@ export function CopyEmailButton({
       <button
         onClick={handleCopy}
         type="button"
-        title={copied ? "Email copied!" : `Copy email (${email})`}
-        aria-label={copied ? "Email copied!" : "Copy email address"}
+        title={status === "failed" ? labels.failed : copied ? labels.copied : labels.copy}
+        aria-label={status === "failed" ? labels.failed : copied ? labels.copied : labels.copy}
         className={cn(
-          "size-11 flex items-center justify-center rounded-xl border border-border bg-card text-muted-foreground hover:text-foreground hover:bg-muted transition-all shadow-sm relative",
+          "size-11 flex items-center justify-center rounded-xl border border-border bg-card text-muted-foreground hover:text-foreground hover:bg-muted transition-colors relative",
           copied && "border-emerald-500/50 bg-emerald-500/10 text-emerald-600 dark:text-emerald-400",
           className
         )}
@@ -56,7 +60,7 @@ export function CopyEmailButton({
       onClick={handleCopy}
       type="button"
       className={cn(
-        "inline-flex items-center gap-2 px-3.5 py-1.5 rounded-xl border border-border bg-card hover:bg-muted/70 text-xs font-medium text-muted-foreground hover:text-foreground transition-all shadow-sm",
+        "inline-flex min-h-11 items-center gap-2 px-3 rounded-lg border border-border bg-card hover:bg-muted/70 text-xs font-medium text-muted-foreground hover:text-foreground transition-colors",
         copied && "border-emerald-500/40 bg-emerald-500/10 text-emerald-600 dark:text-emerald-400",
         className
       )}
@@ -64,12 +68,12 @@ export function CopyEmailButton({
       {copied ? (
         <>
           <Check weight="bold" className="size-3.5 text-emerald-500" />
-          <span>Email copied!</span>
+          <span role="status">{labels.copied}</span>
         </>
       ) : (
         <>
           <Copy weight="bold" className="size-3.5" />
-          <span>Copy email</span>
+          <span role={status === "failed" ? "status" : undefined}>{status === "failed" ? labels.failed : labels.copy}</span>
         </>
       )}
     </button>

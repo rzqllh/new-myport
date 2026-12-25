@@ -17,13 +17,13 @@ export function EditorialReveal({
 
   return (
     <motion.div
-      initial={prefersReducedMotion ? false : { opacity: 0, y: 12 }}
+      initial={prefersReducedMotion ? false : { y: 4 }}
       whileInView={
-        prefersReducedMotion ? undefined : { opacity: 1, y: 0 }
+        prefersReducedMotion ? undefined : { y: 0 }
       }
-      viewport={{ once: true, amount: 0.16, margin: "0px 0px -8% 0px" }}
+      viewport={{ once: true, amount: 0.05 }}
       transition={{
-        duration: 0.38,
+        duration: 0.22,
         delay,
         ease: [0.22, 1, 0.36, 1],
       }}

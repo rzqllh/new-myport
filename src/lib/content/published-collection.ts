@@ -35,3 +35,35 @@ export async function optionalPublishedItem<T>(read: () => Promise<T | null>): P
     throw error;
   }
 }
+
+/** The archive can offer a labelled English legacy listing, not a translation. */
+export async function resolveWorkIndexPresentation<T extends { source: "v2" | "legacy" }>(
+  localized: PublishedCollection<T>,
+  locale: Locale,
+  readEnglish: () => Promise<PublishedCollection<T>>,
+): Promise<{ collection: PublishedCollection<T>; contentLocale: Locale }> {
+  if (locale === "id" && !localized.available) {
+    const english = await readEnglish();
+    if (english.available && english.items.length > 0 && english.items.every((item) => item.source === "legacy")) {
+      return { collection: english, contentLocale: "en" };
+    }
+  }
+  return { collection: localized, contentLocale: locale };
+}
+
+/** Legacy-only Indonesian detail requests should show the translation-unavailable page, not an outage. */
+export async function readLocalizedWorkDetail<T extends { source: "v2" | "legacy" }>(
+  locale: Locale,
+  readRequested: () => Promise<T | null>,
+  readEnglish: () => Promise<T | null>,
+): Promise<T | null> {
+  try {
+    return await readRequested();
+  } catch (error) {
+    if (locale === "id" && error instanceof PublishedContentUnavailableError) {
+      const english = await optionalPublishedItem(readEnglish);
+      if (english?.source === "legacy") return null;
+    }
+    throw error;
+  }
+}

@@ -1,4 +1,5 @@
 import { resolvePublishedCollection, findPublishedItem } from "./published-collection";
+import { splitLegacyWorkDescription } from "./legacy-work-description";
 import { unstable_cache } from "next/cache";
 import { createPublicClient } from "@/lib/supabase/public";
 import {
@@ -87,7 +88,7 @@ export interface PublicCapability {
   name: string;
   description: string | null;
   category: string;
-  level: "primary" | "working" | "familiar";
+  level: "primary" | "working" | "familiar" | null;
   sortOrder: number;
 }
 
@@ -269,13 +270,14 @@ async function getLegacyWorkCollection() {
 
   if (error || !data) return null;
 
-  return data.map(
-    (item): PublicWork => ({
+  return data.map((item): PublicWork => {
+    const { summary, details } = splitLegacyWorkDescription(item.description);
+    return {
       source: "legacy",
       id: item.id,
       slug: item.slug,
       title: item.title,
-      summary: item.description,
+      summary,
       role: item.role,
       discipline: legacyDiscipline(item.category),
       workType: legacyWorkType(item.category),
@@ -299,7 +301,7 @@ async function getLegacyWorkCollection() {
           }
         : null,
       media: [],
-      context: null,
+      context: details,
       challenge: null,
       approach: null,
       outcome: null,
@@ -307,8 +309,8 @@ async function getLegacyWorkCollection() {
       seoTitle: null,
       seoDescription: null,
       evidence: [],
-    })
-  );
+    };
+  });
 }
 
 async function getPublicWorkUncached(locale: Locale = "en") {
@@ -678,7 +680,7 @@ async function getPublicCapabilitiesUncached(
         : item.category === "tools"
           ? "tools"
           : "engineering",
-    level: "working" as const,
+    level: null,
     sortOrder: item.sort_order,
   }));
 }

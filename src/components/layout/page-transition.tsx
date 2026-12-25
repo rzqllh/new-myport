@@ -10,12 +10,12 @@ export function PageTransition({ children }: { children: React.ReactNode }) {
   return (
     <motion.div
       key={pathname}
-      initial={prefersReducedMotion ? false : { opacity: 0, y: 6 }}
-      animate={{ opacity: 1, y: 0 }}
+      initial={prefersReducedMotion ? false : { y: 3 }}
+      animate={{ y: 0 }}
       transition={
         prefersReducedMotion
           ? { duration: 0 }
-          : { duration: 0.22, ease: [0.22, 1, 0.36, 1] }
+          : { duration: 0.16, ease: [0.22, 1, 0.36, 1] }
       }
     >
       {children}

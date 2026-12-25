@@ -1,4 +1,4 @@
-import { optionalPublishedItem } from "@/lib/content/published-collection";
+import { optionalPublishedItem, readLocalizedWorkDetail } from "@/lib/content/published-collection";
 /* eslint-disable @next/next/no-img-element */
 import type { Metadata } from "next";
 import Link from "next/link";
@@ -158,6 +158,10 @@ function TranslationUnavailable({
   );
 }
 
+function readWorkForLocale(slug: string, locale: Locale) {
+  return readLocalizedWorkDetail(locale, () => getPublicWorkDetail(slug, locale), () => getPublicWorkDetail(slug, "en"));
+}
+
 export async function generateMetadata({
   params,
   searchParams,
@@ -169,7 +173,7 @@ export async function generateMetadata({
   const locale = localeFromValue(rawLocale);
 
   const [requested, alternate] = await Promise.all([
-    getPublicWorkDetail(slug, locale),
+    readWorkForLocale(slug, locale),
     optionalPublishedItem(() => getPublicWorkDetail(slug, locale === "en" ? "id" : "en")),
   ]);
   const english = locale === "en" ? requested : alternate;
@@ -233,7 +237,7 @@ export default async function ProjectDetailPage({
   const ui = PUBLIC_UI[locale];
 
   const [work, collection] = await Promise.all([
-    getPublicWorkDetail(slug, locale),
+    readWorkForLocale(slug, locale),
     getPublicWork(locale),
   ]);
 
@@ -277,7 +281,7 @@ export default async function ProjectDetailPage({
   );
 
   const sections = [
-    { id: "context", title: ui.context, body: work.context },
+    { id: "context", title: work.source === "legacy" ? ui.implementation : ui.context, body: work.context },
     { id: "issue", title: ui.issue, body: work.challenge },
     { id: "approach", title: ui.approach, body: work.approach },
     { id: "outcome", title: ui.outcome, body: work.outcome },
@@ -288,7 +292,7 @@ export default async function ProjectDetailPage({
 
   return (
     <article className="pb-20 md:pb-28">
-      <header className="editorial-container py-12 md:py-20">
+      <header className="editorial-container py-10 md:py-14">
         <Link
           href={publicPath(locale, "/work")}
           className="inline-flex items-center gap-2 text-sm text-muted-foreground hover:text-foreground"
@@ -297,9 +301,9 @@ export default async function ProjectDetailPage({
           {ui.allWork}
         </Link>
 
-        <div className="mt-10 grid gap-10 lg:grid-cols-[minmax(0,1fr)_260px] lg:gap-16">
+        <div className="mt-8 grid gap-8 lg:grid-cols-[minmax(0,1fr)_240px] lg:gap-12">
           <div className="max-w-4xl">
-            <h1 className="font-display text-5xl font-semibold tracking-[-0.05em] sm:text-6xl lg:text-7xl">
+            <h1 className="font-display text-4xl font-semibold tracking-[-0.04em] sm:text-5xl lg:text-6xl">
               {work.title}
             </h1>
             {work.summary ? (
@@ -428,7 +432,7 @@ export default async function ProjectDetailPage({
           <div className="min-w-0">
             {!sections.length &&
             !work.evidence.length &&
-            !additionalMedia.length ? (
+            !additionalMedia.length && work.source === "v2" ? (
               <p className="border-y border-border py-8 text-base leading-7 text-muted-foreground">
                 {ui.workDetailPending}
               </p>

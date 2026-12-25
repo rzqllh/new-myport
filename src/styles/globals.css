@@ -183,8 +183,11 @@
   }
 
   .editorial-container {
-    width: min(100% - 2rem, 82rem);
+    width: min(100% - 2rem, 72rem);
     margin-inline: auto;
+    @media (min-width: 48rem) {
+      width: min(100% - 4rem, 72rem);
+    }
   }
 
   .reading-measure {

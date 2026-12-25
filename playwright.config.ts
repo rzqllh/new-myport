@@ -29,7 +29,9 @@ export default defineConfig({
   ],
   webServer: process.env.PLAYWRIGHT_BASE_URL
     ? undefined
-    : {
+    : [
+      ...(process.env.PORTFOLIO_LEGACY_FIXTURE === "1" ? [{ command: "node tests/e2e/fixtures/legacy-content-server.mjs", url: "http://127.0.0.1:3001/health", reuseExistingServer: false }] : []),
+      {
         // Exercise the built artifact in CI; avoid Turbopack/font-loader dev flakiness.
         command: process.env.CI
           ? "pnpm build && pnpm start --hostname 127.0.0.1"
@@ -48,4 +50,5 @@ export default defineConfig({
             "local-e2e-chat-session-secret-at-least-32-characters",
         },
       },
+    ],
 });
