@@ -22,7 +22,7 @@ const projects = [
     id: "fixture-lumina",
     slug: "fixture-workspace",
     title: "Lumina",
-    description: "A project workspace connecting briefs, production stages, deliverables and payment tracking.\n\nA project brief organizes configurable sections and fields. Deliverables include revisions and deadlines.",
+    description: "A project workspace connecting briefs, production stages, deliverables and payment tracking.\n\nAn introduction before the authored sections.\n\n## Configure a project\n\nA project brief organizes configurable sections and fields.\n\n## Configure a project\n\nDeliverables include revisions and deadlines.\n\n## Café & symbols!\n\nLiteral <b>markup</b> and [a link](https://example.test) stay as text.\n\n## Empty trailing heading",
     role: "Full-stack developer",
     category: "web-dev",
     tech_stack: ["React", "TypeScript", "Vite", "Supabase"],

@@ -14,7 +14,7 @@ import { ArrowUpRight, MagnifyingGlass } from "@phosphor-icons/react/dist/ssr";
 import type { PublicWork } from "@/lib/content/public-content";
 import type { Locale } from "@/types/content";
 import { responsiveImageProps } from "@/lib/content/public-image";
-import { CaseStudyArtwork, getCaseStudyEvidence, matchingWork, workIndexFilters } from "@/features/work";
+import { getCaseStudyEvidence, matchingWork, workIndexFilters } from "@/features/work";
 import styles from "./work-index.module.css";
 
 interface Props {
@@ -72,28 +72,17 @@ function archiveHref(locale: Locale, query: string, type: string) {
 function ExhibitionCard({ item, locale, index, featured }: {
   item: PublicWork; locale: Locale; index: number; featured: boolean;
 }) {
-  const image = item.cover ? responsiveImageProps(item.cover.url, [640, 960, 1280]) : null;
-  const evidence = item.cover ? [] : getCaseStudyEvidence(item.slug, locale);
-  const evidenceMedia = evidence[0];
-  const portraitPair = evidenceMedia?.role === "editorial-screenshot-portrait" && evidence.length > 1 ? evidence.slice(0, 2) : [];
-  const caption = item.cover?.caption ?? (portraitPair.length ? (locale === "id" ? "Tangkapan pengujian preferensi terang dan gelap, bukan layar produksi terkini." : "UI verification captures of light and dark preferences, not the current live screen.") : evidenceMedia?.caption);
+  const media = item.cover ?? getCaseStudyEvidence(item.slug, locale)[0];
+  const image = media ? responsiveImageProps(media.url, [640, 960, 1280]) : null;
   return (
     <article lang={locale} className={styles.project}>
-      <div className={styles.projectMedia}>
-        {item.cover && image ? (
-          // eslint-disable-next-line @next/next/no-img-element
-          <img src={image.src} srcSet={image.srcSet} sizes="(min-width: 1024px) 50vw, (min-width: 640px) 50vw, 100vw" alt={item.cover.alt} loading={featured && index === 0 ? "eager" : "lazy"} decoding="async" />
-        ) : portraitPair.length ? (
-          <div className={styles.evidencePair}>{portraitPair.map((media) => (
-            // eslint-disable-next-line @next/next/no-img-element
-            <img key={media.id} src={media.url} alt={media.alt} loading={featured && index === 0 ? "eager" : "lazy"} decoding="async" />
-          ))}</div>
-        ) : evidenceMedia ? (
-          // eslint-disable-next-line @next/next/no-img-element
-          <img className={styles.evidencePreview} src={evidenceMedia.url} alt={evidenceMedia.alt} loading={featured && index === 0 ? "eager" : "lazy"} decoding="async" />
-        ) : <CaseStudyArtwork work={item} locale={locale} compact />}
-      </div>
-      {caption ? <p className={styles.caption}>{caption}</p> : null}
+      {media && image ? (
+        <figure className={styles.projectMedia}>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img className={styles.evidencePreview} src={image.src} srcSet={image.srcSet} sizes="(min-width: 1024px) 50vw, (min-width: 640px) 50vw, 100vw" alt={media.alt} loading={featured && index === 0 ? "eager" : "lazy"} decoding="async" />
+          {media.caption ? <figcaption className={styles.caption}>{media.caption}</figcaption> : null}
+        </figure>
+      ) : null}
       <div className={styles.projectMeta}>
         <span>{typeLabel(item.workType, locale)}</span>
         {item.role ? <span>{item.role}</span> : null}
@@ -143,7 +132,6 @@ export default async function ProjectsPage({ searchParams }: Props) {
             <h1>{copy["work.index"].title}<span aria-hidden="true">.</span></h1>
             <p>{copy["work.index"].intro}</p>
           </div>
-          {work.length ? <div className={styles.edition}><span>{locale === "id" ? "Karya terbit" : "Published work"}</span><strong aria-hidden="true">{String(work.length).padStart(2, "0")}</strong><span className="sr-only">{work.length}</span></div> : null}
         </header>
       </EditorialReveal>
 

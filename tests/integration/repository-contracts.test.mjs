@@ -129,7 +129,9 @@ test("detail pages follow the editorial hierarchy instead of the old specificati
     /Project Specifications|01 \/|02 \/|Metrics Banner|fake browser/i
   );
   assert.match(workDetail, /EvidenceFigure/);
-  assert.match(workDetail, /ui\.nextWork/);
+  assert.match(workDetail, /<WorkTeaser item=\{item\}/);
+  assert.doesNotMatch(workDetail, /CaseStudyArtwork/);
+  assert.match(workDetail, /parseLegacyWorkStory/);
   assert.match(insightDetail, /ui\.relatedWork/);
 });
 

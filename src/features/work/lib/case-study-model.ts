@@ -73,3 +73,34 @@ export function selectCaseStudyMedia(cover: PublicMedia | null, media: readonly 
   });
   return { primary, gallery };
 }
+
+export function isPortraitCapture(media: PublicMedia): boolean {
+  return media.role === "editorial-screenshot-portrait";
+}
+
+/** CMS media remains authoritative. Curated captures fill the visual opening only when no managed cover exists. */
+export function planCaseStudyMedia(
+  cover: PublicMedia | null,
+  media: readonly PublicMedia[],
+  supplemental: readonly PublicMedia[],
+): { opening: PublicMedia[]; gallery: PublicMedia[] } {
+  const managed = selectCaseStudyMedia(cover, media);
+  const ids = new Set([managed.primary, ...managed.gallery].flatMap(item => item ? [item.id] : []));
+  const urls = new Set([managed.primary, ...managed.gallery].flatMap(item => item ? [item.url] : []));
+  const curated = supplemental.filter(item => {
+    if (ids.has(item.id) || urls.has(item.url)) return false;
+    ids.add(item.id);
+    urls.add(item.url);
+    return true;
+  });
+  if (managed.primary) return { opening: [managed.primary], gallery: [...managed.gallery, ...curated] };
+
+  const candidates = curated.filter(item => item.role !== "editorial-inline");
+  const desktop = candidates.find(item => !isPortraitCapture(item));
+  const portrait = candidates.find(isPortraitCapture);
+  const opening = desktop
+    ? [desktop, ...(portrait ? [portrait] : [])]
+    : candidates.slice(0, 2);
+  const openingIds = new Set(opening.map(item => item.id));
+  return { opening, gallery: [...managed.gallery, ...curated.filter(item => !openingIds.has(item.id))] };
+}

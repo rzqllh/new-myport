@@ -3,15 +3,15 @@ import { expect, test } from "@playwright/test";
 test.describe("editorial landing", () => {
   test.skip(process.env.PORTFOLIO_LEGACY_FIXTURE !== "1", "Uses isolated published-content fixtures");
 
-  test("leads with identity and gives published work a genuine visual index", async ({ page }) => {
+  test("leads with identity and does not invent images for projects without media", async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
     await page.goto("/");
     await expect(page.getByRole("heading", { level: 1 })).toHaveText("Hafizh Rizqullah Prasetya");
     await expect(page.getByRole("link", { name: "View work", exact: true })).toHaveAttribute("href", "/work");
     const section = page.getByRole("region", { name: "Selected work" });
     await expect(section.getByRole("article")).toHaveCount(3);
-    await expect(section.getByRole("figure")).toHaveCount(3);
-    await expect(section.getByText("Project artwork", { exact: true })).toHaveCount(3);
+    await expect(section.getByRole("figure")).toHaveCount(0);
+    await expect(section.getByText("Project artwork", { exact: true })).toHaveCount(0);
     const featured = section.getByRole("link", { name: "Yomirra", exact: true });
     await expect(featured).toHaveCount(1);
     await featured.focus();
