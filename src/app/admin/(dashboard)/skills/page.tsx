@@ -3,7 +3,7 @@ import { isV2SchemaUnavailable } from "@/lib/content/schema-compat";
 import {
   CapabilitiesClient,
   type CapabilityEditorItem,
-} from "./skills-client";
+} from "@/features/admin";
 
 export const metadata = {
   title: "Capabilities — Admin",

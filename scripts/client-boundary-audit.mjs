@@ -16,7 +16,7 @@ const publicFiles = walk(publicRoot).filter((path) => /\.(?:ts|tsx)$/.test(path)
 const bannedPublicImports = [
   "@tiptap/",
   "react-image-crop",
-  "@/components/admin/",
+  "@/features/admin",
   "@/lib/supabase/client",
 ];
 
@@ -36,11 +36,11 @@ for (const file of publicFiles) {
 }
 
 const publicShellFiles = [
-  "src/components/layout/navbar.tsx",
+  "src/features/navigation/components/navbar.tsx",
   "src/components/layout/footer.tsx",
-  "src/components/public-search.tsx",
-  "src/components/chat-widget.tsx",
-  "src/components/deferred-chat-widget.tsx",
+  "src/features/search/components/public-search.tsx",
+  "src/features/assistant/components/chat-widget.tsx",
+  "src/features/assistant/components/deferred-chat-widget.tsx",
   "src/components/motion/editorial-reveal.tsx",
 ];
 

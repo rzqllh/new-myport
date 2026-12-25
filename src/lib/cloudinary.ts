@@ -3,7 +3,7 @@
  * Uses unsigned upload preset for client-side uploads.
  */
 
-const CLOUD_NAME = process.env.NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME!;
+import { getCloudinaryName } from "@/config/env";
 const UPLOAD_PRESET = "portfolio_unsigned"; // Create this in Cloudinary dashboard
 
 /**
@@ -20,7 +20,7 @@ export async function uploadImage(
   formData.append("folder", folder);
 
   const response = await fetch(
-    `https://api.cloudinary.com/v1_1/${CLOUD_NAME}/image/upload`,
+    `https://api.cloudinary.com/v1_1/${getCloudinaryName()}/image/upload`,
     { method: "POST", body: formData }
   );
 
@@ -67,5 +67,5 @@ export function cloudinaryUrl(
     .join(",");
 
 
-  return `https://res.cloudinary.com/${CLOUD_NAME}/image/upload/${transforms}/${publicId}`;
+  return `https://res.cloudinary.com/${getCloudinaryName()}/image/upload/${transforms}/${publicId}`;
 }

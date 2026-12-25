@@ -1,3 +1,4 @@
+import { getPreviewTokenSecret } from "@/config/env.server";
 import { SignJWT, jwtVerify } from "jose";
 
 export type PreviewResourceType = "work" | "insight";
@@ -10,7 +11,7 @@ export interface PreviewTokenClaims {
 
 function previewSecret() {
   const configured =
-    process.env.PREVIEW_TOKEN_SECRET ?? process.env.CHAT_SESSION_SECRET;
+    getPreviewTokenSecret();
 
   if (configured) return new TextEncoder().encode(configured);
 

@@ -1,4 +1,4 @@
-import { BlogForm } from "../blog-form";
+import { BlogForm } from "@/features/admin";
 
 export const metadata = { title: "New insight — Admin" };
 

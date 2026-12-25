@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { ArrowLeft, Ghost } from "@phosphor-icons/react/dist/ssr";
 import { Button } from "@/components/ui/button";
-import { ScrollReveal } from "@/components/scroll-reveal";
+import { ScrollReveal } from "@/components/motion/scroll-reveal";
 
 export default function NotFound() {
   return (

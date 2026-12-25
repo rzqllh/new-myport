@@ -5,14 +5,14 @@ import {
   Plus,
 } from "@phosphor-icons/react/dist/ssr";
 import { createClient } from "@/lib/supabase/server";
-import { AdminPageHeader } from "@/components/admin/admin-page-header";
+import { AdminPageHeader } from "@/features/admin";
 import {
   AdminEmptyState,
   AdminErrorState,
-} from "@/components/admin/admin-states";
+} from "@/features/admin";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { DeleteBlogButton } from "./delete-blog-button";
+import { DeleteBlogButton } from "@/features/admin";
 
 export const metadata = { title: "Insights — Admin" };
 

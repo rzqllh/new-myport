@@ -1,6 +1,6 @@
 import { notFound } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
-import { BlogForm } from "../../blog-form";
+import { BlogForm } from "@/features/admin";
 
 export const metadata = { title: "Edit insight — Admin" };
 

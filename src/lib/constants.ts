@@ -1,10 +1,11 @@
+import { getSiteUrl } from "@/config/env";
 // ─── Site Metadata ────────────────────────────────────────────────────────────
 export const SITE_NAME = "Hafizh Rizqullah Prasetya";
 export const SITE_TAGLINE = "Project Management · Product Design · Web Engineering";
 export const SITE_DESCRIPTION =
   "Hafizh Rizqullah Prasetya. Project management, product design, and web engineering. Bridging project delivery and technical implementation.";
 export const SITE_URL =
-  process.env.NEXT_PUBLIC_SITE_URL ?? "https://rzqllh-port.vercel.app";
+  getSiteUrl("https://rzqllh-port.vercel.app");
 
 // ─── Social Links ─────────────────────────────────────────────────────────────
 export const SOCIAL_LINKS = {

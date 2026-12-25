@@ -1,3 +1,4 @@
+import { getSiteUrl } from "@/config/env";
 import type { MetadataRoute } from "next";
 import {
   getPublicInsights,
@@ -30,7 +31,7 @@ function sitemapEntry(
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const baseUrl = cleanBaseUrl(
-    process.env.NEXT_PUBLIC_SITE_URL ?? "https://rzqllh-port.vercel.app"
+    getSiteUrl("https://rzqllh-port.vercel.app")
   );
 
   const [workEn, workId, insightsEn, insightsId] = await Promise.all([

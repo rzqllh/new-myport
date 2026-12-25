@@ -1,6 +1,6 @@
 import { notFound } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
-import { ProjectForm } from "@/components/admin/project-form";
+import { ProjectForm } from "@/features/admin";
 
 export default async function EditProjectPage({
   params,

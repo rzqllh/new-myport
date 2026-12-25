@@ -1,5 +1,5 @@
 import { createClient } from "@/lib/supabase/server";
-import { TestimonialsClient } from "./testimonials-client";
+import { TestimonialsClient } from "@/features/admin";
 
 export const metadata = { title: "Testimonials — Admin" };
 

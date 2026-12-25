@@ -1,6 +1,6 @@
 import { createClient } from "@/lib/supabase/server";
-import { AdminPageHeader } from "@/components/admin/admin-page-header";
-import { SettingsForm } from "./settings-form";
+import { AdminPageHeader } from "@/features/admin";
+import { SettingsForm } from "@/features/admin";
 import { Button } from "@/components/ui/button";
 
 export const metadata = { title: "Settings — Admin" };

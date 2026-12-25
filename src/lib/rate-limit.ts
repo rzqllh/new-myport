@@ -1,3 +1,4 @@
+import { getUpstashEnv } from "@/config/env.server";
 import { Ratelimit } from "@upstash/ratelimit";
 import { Redis } from "@upstash/redis";
 
@@ -6,15 +7,14 @@ let redis: Redis | null | undefined;
 function getRedis() {
   if (redis !== undefined) return redis;
 
-  const url = process.env.UPSTASH_REDIS_REST_URL;
-  const token = process.env.UPSTASH_REDIS_REST_TOKEN;
+  const configured = getUpstashEnv();
 
-  if (!url || !token) {
+  if (!configured) {
     redis = null;
     return redis;
   }
 
-  redis = new Redis({ url, token });
+  redis = new Redis(configured);
   return redis;
 }
 

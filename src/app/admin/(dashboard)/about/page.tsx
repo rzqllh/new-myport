@@ -1,5 +1,5 @@
 import { createClient } from "@/lib/supabase/server";
-import { AboutForm } from "./about-form";
+import { AboutForm } from "@/features/admin";
 
 export const metadata = {
   title: "Profile — Admin",
