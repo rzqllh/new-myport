@@ -1,4 +1,4 @@
-import { resolvePublishedCollection } from "./published-collection";
+import { resolvePublishedCollection, findPublishedItem } from "./published-collection";
 import { unstable_cache } from "next/cache";
 import { createPublicClient } from "@/lib/supabase/public";
 import {
@@ -320,8 +320,8 @@ async function getPublicWorkDetailUncached(
   slug: string,
   locale: Locale = "en"
 ): Promise<PublicWork | null> {
-  const collection = await getPublicWork(locale);
-  const base = collection.find((item) => item.slug === slug);
+  const collection = await getPublicWorkResult(locale);
+  const base = findPublishedItem(collection, slug);
   if (!base) return null;
 
   const supabase = createPublicClient();
@@ -560,8 +560,8 @@ async function getPublicInsightDetailUncached(
   slug: string,
   locale: Locale = "en"
 ) {
-  const collection = await getPublicInsights(locale);
-  return collection.find((item) => item.slug === slug) ?? null;
+  const collection = await getPublicInsightsResult(locale);
+  return findPublishedItem(collection, slug);
 }
 
 async function getPublicExperiencesUncached(
