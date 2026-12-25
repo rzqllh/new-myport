@@ -1,8 +1,9 @@
+import { getSiteUrl } from "@/config/env";
 import type { Metadata } from "next";
 import { headers } from "next/headers";
 import { Archivo, JetBrains_Mono, Space_Grotesk } from "next/font/google";
-import { ThemeProvider } from "next-themes";
-import "./globals.css";
+import { Providers } from "./providers";
+import "@/styles/globals.css";
 import { SITE_DESCRIPTION, SITE_NAME, SITE_TAGLINE } from "@/lib/constants";
 import { getPublicSettings } from "@/lib/content/public-content";
 
@@ -35,7 +36,7 @@ export async function generateMetadata(): Promise<Metadata> {
   const description = settings.seo.meta_description || SITE_DESCRIPTION;
   const ogImage = settings.seo.og_image || "";
   const baseUrl =
-    process.env.NEXT_PUBLIC_SITE_URL ?? "https://rzqllh-port.vercel.app";
+    getSiteUrl("https://rzqllh-port.vercel.app");
 
   return {
     title: {
@@ -80,7 +81,7 @@ export default async function RootLayout({
 
   const siteName = settings.general.site_title || SITE_NAME;
   const baseUrl =
-    process.env.NEXT_PUBLIC_SITE_URL ?? "https://rzqllh-port.vercel.app/";
+    getSiteUrl("https://rzqllh-port.vercel.app/");
   const sameAs = [
     settings.social.github,
     settings.social.linkedin,
@@ -116,14 +117,7 @@ export default async function RootLayout({
             ]),
           }}
         />
-        <ThemeProvider
-          attribute="class"
-          defaultTheme="system"
-          enableSystem
-          disableTransitionOnChange
-        >
-          {children}
-        </ThemeProvider>
+        <Providers>{children}</Providers>
       </body>
     </html>
   );

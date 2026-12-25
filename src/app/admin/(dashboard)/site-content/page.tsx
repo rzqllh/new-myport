@@ -1,6 +1,6 @@
 import { createClient } from "@/lib/supabase/server";
 import { mergeSiteCopy } from "@/lib/content/site-copy";
-import { SiteContentForm } from "./site-content-form";
+import { SiteContentForm } from "@/features/admin";
 
 export const metadata = { title: "Site Content — Admin" };
 

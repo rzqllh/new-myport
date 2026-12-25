@@ -1,6 +1,6 @@
 import { Toaster } from "sonner";
-import { AdminHeader } from "@/components/layout/admin-header";
-import { AdminSidebar } from "@/components/layout/admin-sidebar";
+import { AdminHeader } from "@/features/admin";
+import { AdminSidebar } from "@/features/admin";
 
 export default function AdminLayout({
   children,

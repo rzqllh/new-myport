@@ -15,7 +15,7 @@ import {
   getAdminContentHealth,
   type ContentHealthSeverity,
 } from "@/lib/content/admin-content-health";
-import { AdminPageHeader } from "@/components/admin/admin-page-header";
+import { AdminPageHeader } from "@/features/admin";
 
 function formatDate(value: string | null | undefined) {
   if (!value) return "No date";

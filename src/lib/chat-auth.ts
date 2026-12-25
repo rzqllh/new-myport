@@ -1,7 +1,8 @@
+import { getChatSessionSecret, getTurnstileSecret } from "@/config/env.server";
 import { SignJWT, jwtVerify } from "jose";
 
 function getSecret() {
-  const configuredSecret = process.env.CHAT_SESSION_SECRET;
+  const configuredSecret = getChatSessionSecret();
 
   if (configuredSecret) {
     return new TextEncoder().encode(configuredSecret);
@@ -35,7 +36,7 @@ export async function verifyTurnstileToken(
   token: string,
   remoteIp?: string
 ) {
-  const secret = process.env.TURNSTILE_SECRET_KEY;
+  const secret = getTurnstileSecret();
 
   if (!secret) {
     return process.env.NODE_ENV !== "production";

@@ -1,5 +1,5 @@
 import { createClient } from "@/lib/supabase/server";
-import { MessagesClient } from "./messages-client";
+import { MessagesClient } from "@/features/admin";
 
 export const metadata = {
   title: "Messages — Admin",

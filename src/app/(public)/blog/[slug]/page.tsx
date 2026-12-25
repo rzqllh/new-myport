@@ -1,3 +1,4 @@
+import { getSiteUrl } from "@/config/env";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound, permanentRedirect } from "next/navigation";
@@ -138,7 +139,7 @@ export default async function BlogPostPage({
     : null;
 
   const baseUrl = (
-    process.env.NEXT_PUBLIC_SITE_URL ?? "https://rzqllh-port.vercel.app"
+    getSiteUrl("https://rzqllh-port.vercel.app")
   ).replace(/\/$/, "");
   const canonicalPath = publicPath(locale, `/insights/${insight.slug}`);
 

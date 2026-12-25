@@ -81,6 +81,7 @@ Start with:
 - [Routing and i18n](./docs/ROUTING_AND_I18N.md)
 - [Content model](./docs/CONTENT_MODEL.md)
 - [Admin editorial workspace](./docs/ADMIN_EDITORIAL_WORKSPACE.md)
+- [Repository architecture](./docs/REPOSITORY_ARCHITECTURE.md)
 - [Public page architecture](./docs/PUBLIC_PAGE_ARCHITECTURE.md)
 - [Detail-page UI/UX](./docs/DETAIL_PAGE_UIUX.md)
 - [Performance and reliability](./docs/PERFORMANCE.md)

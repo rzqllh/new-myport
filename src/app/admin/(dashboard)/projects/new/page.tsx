@@ -1,4 +1,4 @@
-import { ProjectForm } from "@/components/admin/project-form";
+import { ProjectForm } from "@/features/admin";
 
 export default function NewProjectPage() {
   return <ProjectForm />;
