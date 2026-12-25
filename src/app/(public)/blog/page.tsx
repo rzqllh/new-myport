@@ -9,6 +9,10 @@ import {
   publicPath,
 } from "@/lib/content/public-routes";
 import { EditorialReveal } from "@/components/motion/editorial-reveal";
+import { ArrowUpRight } from "@phosphor-icons/react/dist/ssr";
+import type { PublicInsight } from "@/lib/content/public-content";
+import type { Locale } from "@/types/content";
+import styles from "./insights.module.css";
 
 interface Props {
   searchParams: Promise<{ locale?: string }>;
@@ -38,81 +42,58 @@ export async function generateMetadata({
   };
 }
 
+function InsightDate({ insight, locale }: { insight: PublicInsight; locale: Locale }) {
+  return insight.publishedAt ? (
+    <time dateTime={insight.publishedAt}>{new Intl.DateTimeFormat(locale === "id" ? "id-ID" : "en-US", { month: "long", day: "numeric", year: "numeric" }).format(new Date(insight.publishedAt))}</time>
+  ) : <span>{PUBLIC_UI[locale].published}</span>;
+}
+
+function InsightLink({ insight, locale }: { insight: PublicInsight; locale: Locale }) {
+  return <Link href={publicPath(locale, `/insights/${insight.slug}`)} className={styles.titleLink}><span>{insight.title}</span><ArrowUpRight weight="bold" aria-hidden="true" /></Link>;
+}
+
 export default async function BlogPage({ searchParams }: Props) {
   const { locale: rawLocale } = await searchParams;
   const locale = localeFromValue(rawLocale);
   const ui = PUBLIC_UI[locale];
-  const [copy, result] = await Promise.all([
-    getSiteCopy(locale),
-    getPublicInsightsResult(locale),
-  ]);
-  const insights = result.items;
+  const [copy, result] = await Promise.all([getSiteCopy(locale), getPublicInsightsResult(locale)]);
+  const [lead, ...more] = result.items;
 
   return (
-    <div className="editorial-container py-12 md:py-16">
-      <EditorialReveal>
-        <header className="max-w-3xl">
-        <h1 className="font-display text-4xl font-semibold tracking-[-0.045em] sm:text-5xl">
-          {copy["insights.index"].title}
-        </h1>
-        <p className="mt-5 text-lg leading-8 text-muted-foreground">
-          {copy["insights.index"].intro}
-        </p>
-        </header>
-      </EditorialReveal>
-
-      {insights.length ? (
-        <EditorialReveal delay={0.04}>
-          <div className="mt-14 max-w-4xl divide-y divide-border border-y border-border">
-          {insights.map((insight) => (
-            <article
-              key={insight.id}
-              className="-mx-2 grid gap-3 px-2 py-8 transition-colors duration-150 hover:bg-card/45 sm:grid-cols-[150px_minmax(0,1fr)] sm:gap-8"
-            >
-              <div className="text-xs leading-5 text-muted-foreground">
-                <p>
-                  {insight.publishedAt
-                    ? new Intl.DateTimeFormat(
-                        locale === "id" ? "id-ID" : "en-US",
-                        { month: "long", day: "numeric", year: "numeric" }
-                      ).format(new Date(insight.publishedAt))
-                    : ui.published}
-                </p>
-                {insight.tags.length ? (
-                  <p className="mt-2">{insight.tags.join(" · ")}</p>
-                ) : null}
+    <div className={`editorial-container ${styles.index}`}>
+      <EditorialReveal><header className={styles.header}>
+        <h1>{copy["insights.index"].title}<span aria-hidden="true">.</span></h1>
+        <p>{copy["insights.index"].intro}</p>
+      </header></EditorialReveal>
+      {lead ? (
+        <EditorialReveal delay={0.025} className={styles.collection}>
+          <article className={styles.lead}>
+            <div className={styles.leadRail}>
+              <span className={styles.overline}>{locale === "id" ? "Catatan terbaru" : "Latest note"}</span>
+              {lead.publishedAt ? <strong aria-hidden="true">{new Date(lead.publishedAt).getUTCFullYear()}</strong> : null}
+              <InsightDate insight={lead} locale={locale} />
+            </div>
+            <div className={styles.leadBody}>
+              <h2><InsightLink insight={lead} locale={locale} /></h2>
+              {lead.excerpt ? <p>{lead.excerpt}</p> : null}
+              {lead.tags.length ? <ul className={styles.tagList}>{lead.tags.map((tag) => <li key={tag}>{tag}</li>)}</ul> : null}
+            </div>
+          </article>
+          {more.length ? <>
+            <h2 className={styles.count}>{locale === "id" ? "Arsip catatan" : "From the archive"}</h2>
+            <div className={styles.rows}>{more.map((insight) => <article key={insight.id} className={styles.row}>
+              <div className={styles.rowMeta}>
+                <InsightDate insight={insight} locale={locale} />
+                {insight.tags.length ? <span>{insight.tags.join(" · ")}</span> : null}
               </div>
-
               <div>
-                <h2 className="font-display text-2xl font-semibold">
-                  <Link
-                    href={publicPath(locale, `/insights/${insight.slug}`)}
-                    className="transition-colors duration-150 hover:text-primary"
-                  >
-                    {insight.title}
-                  </Link>
-                </h2>
-                {insight.excerpt ? (
-                  <p className="mt-3 text-sm leading-6 text-muted-foreground sm:text-base sm:leading-7">
-                    {insight.excerpt}
-                  </p>
-                ) : null}
-                <Link
-                  href={publicPath(locale, `/insights/${insight.slug}`)}
-                  className="mt-4 inline-block text-sm font-medium text-primary hover:underline"
-                >
-                  {locale === "id" ? "Baca insight" : "Read insight"}
-                </Link>
+                <h3><InsightLink insight={insight} locale={locale} /></h3>
+                {insight.excerpt ? <p>{insight.excerpt}</p> : null}
               </div>
-            </article>
-          ))}
-          </div>
+            </article>)}</div>
+          </> : null}
         </EditorialReveal>
-      ) : (
-        <div className="mt-14 border-y border-dashed border-border py-12">
-          <p className="text-sm text-muted-foreground">{result.available ? ui.noInsights : ui.contentUnavailable} {locale === "id" ? <Link href="/insights" hrefLang="en" className="font-medium text-primary hover:underline">{ui.viewEnglishVersion}</Link> : null}</p>
-        </div>
-      )}
+      ) : <div className={styles.empty}><p>{result.available ? ui.noInsights : ui.contentUnavailable} {locale === "id" ? <Link href="/insights" hrefLang="en" className="font-medium text-primary hover:underline">{ui.viewEnglishVersion}</Link> : null}</p></div>}
     </div>
   );
 }

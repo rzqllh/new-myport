@@ -61,6 +61,7 @@ export function ContactForm({ locale }: { locale: Locale }) {
             required
             disabled={isPending}
             autoComplete="name"
+            className="min-h-12 rounded-sm bg-background px-3"
           />
         </div>
         <div className="space-y-2">
@@ -74,6 +75,7 @@ export function ContactForm({ locale }: { locale: Locale }) {
             required
             disabled={isPending}
             autoComplete="email"
+            className="min-h-12 rounded-sm bg-background px-3"
           />
         </div>
       </div>
@@ -87,7 +89,7 @@ export function ContactForm({ locale }: { locale: Locale }) {
           name="message"
           required
           disabled={isPending}
-          className="min-h-44 resize-y"
+          className="min-h-44 resize-y rounded-sm bg-background px-3 py-3"
           placeholder={ui.messagePlaceholder}
         />
       </div>
@@ -109,7 +111,7 @@ export function ContactForm({ locale }: { locale: Locale }) {
         </div>
       ) : null}
 
-      <Button type="submit" size="lg" disabled={isPending}>
+      <Button type="submit" size="lg" className="min-h-12 justify-center px-6 sm:min-w-44" disabled={isPending}>
         {isPending ? ui.sending : ui.sendMessage}
       </Button>
     </form>

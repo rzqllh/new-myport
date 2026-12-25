@@ -17,6 +17,7 @@ import {
 } from "@/lib/content/public-routes";
 import type { Locale } from "@/types/content";
 import { ResumePrintButton } from "@/features/resume";
+import styles from "./resume.module.css";
 
 interface Props {
   searchParams: Promise<{ locale?: string }>;
@@ -73,20 +74,23 @@ export default async function ResumePage({ searchParams }: Props) {
   const email = settings.social.email?.replace(/^mailto:/, "") || "";
   const cvUrl = settings.cv.url;
   const selectedWork = work.slice(0, 4);
+  const normalized = (value: string) => value.trim().replace(/\s+/g, " ");
+  const bio = about.bio?.split(/\n\s*\n/).filter((paragraph) => normalized(paragraph) !== normalized(subtitle)).join("\n\n");
 
   return (
-    <article className="print-resume editorial-container py-12 md:py-20">
-      <header className="border-b border-border pb-8">
+    <article className="print-resume editorial-container py-10 md:py-16">
+      <div className={styles.document}>
+      <header className={styles.documentHeader}>
         <div className="flex flex-col gap-6 sm:flex-row sm:items-start sm:justify-between">
           <div>
-            <h1 className="font-display text-4xl font-semibold tracking-[-0.04em]">
+            <h1 className="font-display text-4xl font-semibold tracking-[-0.04em] sm:text-5xl">
               {siteName}
             </h1>
-            <p className="mt-2 max-w-3xl text-base leading-7 text-muted-foreground">
+            <p className="mt-3 max-w-3xl text-base leading-7 text-muted-foreground">
               {subtitle}
             </p>
 
-            <div className="mt-4 flex flex-wrap gap-x-4 gap-y-1 text-sm text-muted-foreground">
+            <div className="mt-4 flex flex-wrap gap-x-4 gap-y-1 text-sm text-muted-foreground [&_a]:inline-flex [&_a]:min-h-8 [&_a]:items-center [&_a]:break-all [&_a]:underline-offset-3 [&_a:hover]:underline">
               {email ? <a href={`mailto:${email}`}>{email}</a> : null}
               {settings.profile.location ? (
                 <span>{settings.profile.location}</span>
@@ -119,7 +123,7 @@ export default async function ResumePage({ searchParams }: Props) {
                 href={cvUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex h-8 items-center rounded-lg border border-border px-3 text-sm font-medium hover:bg-muted"
+                className="inline-flex min-h-11 items-center rounded-md border border-border px-4 text-sm font-medium hover:bg-muted"
               >
                 {ui.downloadFile}
               </a>
@@ -127,11 +131,11 @@ export default async function ResumePage({ searchParams }: Props) {
           </div>
         </div>
 
-        {about.bio ? (
+        {bio ? (
           <p className="mt-7 max-w-3xl whitespace-pre-line text-sm leading-7 text-muted-foreground">
-            {about.bio}
+            {bio}
           </p>
-        ) : locale === "id" ? (
+        ) : !about.bio && locale === "id" ? (
           <p className="mt-5 text-sm text-muted-foreground">
             CV berbahasa Indonesia belum lengkap.{" "}
             <Link className="font-medium text-primary hover:underline" href="/resume" hrefLang="en">{ui.viewEnglishVersion}</Link>
@@ -139,16 +143,16 @@ export default async function ResumePage({ searchParams }: Props) {
         ) : null}
       </header>
 
-      <div className="grid gap-12 py-10 lg:grid-cols-[minmax(0,1.45fr)_minmax(240px,.55fr)]">
-        <div className="space-y-12">
+      <div className="grid gap-10 pt-10 lg:grid-cols-[minmax(0,1.45fr)_minmax(0,.55fr)] lg:gap-14 print:grid-cols-[minmax(0,1.5fr)_minmax(0,.5fr)] print:gap-6 print:pt-4">
+        <div className="min-w-0 space-y-12 print:space-y-5">
           <section>
-            <h2 className="font-display text-2xl font-semibold">
+            <h2 className={styles.sectionTitle + " font-display text-2xl font-semibold"}>
               {ui.resumeExperience}
             </h2>
             {experiences.length ? (
-              <div className="mt-5 divide-y divide-border border-y border-border">
+              <div className="mt-1 divide-y divide-border">
                 {experiences.map((experience) => (
-                  <article key={experience.id} className="py-5">
+                  <article key={experience.id} className={styles.entry + " py-5 print:py-2"}>
                     <div className="flex flex-col gap-1 sm:flex-row sm:items-baseline sm:justify-between">
                       <div>
                         <h3 className="font-medium">{experience.role}</h3>
@@ -166,7 +170,7 @@ export default async function ResumePage({ searchParams }: Props) {
                       </p>
                     </div>
                     {experience.description ? (
-                      <p className="mt-3 whitespace-pre-line text-sm leading-6 text-muted-foreground">
+                      <p className="mt-3 whitespace-pre-line text-sm leading-6 text-muted-foreground print:mt-1">
                         {experience.description}
                       </p>
                     ) : null}
@@ -182,12 +186,12 @@ export default async function ResumePage({ searchParams }: Props) {
 
           {selectedWork.length ? (
             <section>
-              <h2 className="font-display text-2xl font-semibold">
+              <h2 className={styles.sectionTitle + " font-display text-2xl font-semibold"}>
                 {ui.selectedWork}
               </h2>
-              <div className="mt-5 divide-y divide-border border-y border-border">
+              <div className="mt-1 divide-y divide-border">
                 {selectedWork.map((item) => (
-                  <article key={item.id} className="py-5">
+                  <article key={item.id} className={styles.entry + " py-5 print:py-2"}>
                     <div className="flex flex-col gap-1 sm:flex-row sm:items-baseline sm:justify-between">
                       <h3 className="font-medium">
                         <Link href={publicPath(locale, `/work/${item.slug}`)}>
@@ -210,13 +214,13 @@ export default async function ResumePage({ searchParams }: Props) {
           ) : null}
         </div>
 
-        <aside className="space-y-10">
+        <aside className="min-w-0 space-y-10 print:space-y-4">
           <section>
-            <h2 className="font-display text-xl font-semibold">
+            <h2 className={styles.sectionTitle + " font-display text-xl font-semibold"}>
               {ui.capabilities}
             </h2>
             {capabilities.length ? (
-              <ul className="mt-4 space-y-3">
+              <ul className="mt-4 space-y-3 print:space-y-1">
                 {capabilities.map((capability) => (
                   <li key={capability.id}>
                     <p className="text-sm font-medium">{capability.name}</p>
@@ -236,15 +240,16 @@ export default async function ResumePage({ searchParams }: Props) {
 
           {about.philosophy ? (
             <section>
-              <h2 className="font-display text-xl font-semibold">
+              <h2 className={styles.sectionTitle + " font-display text-xl font-semibold"}>
                 {ui.workingApproach}
               </h2>
-              <p className="mt-3 text-sm leading-6 text-muted-foreground">
+              <p className="mt-3 whitespace-pre-line text-sm leading-6 text-muted-foreground">
                 {about.philosophy}
               </p>
             </section>
           ) : null}
         </aside>
+      </div>
       </div>
     </article>
   );

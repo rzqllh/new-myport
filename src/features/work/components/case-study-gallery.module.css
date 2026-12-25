@@ -1,0 +1,130 @@
+.gallery {
+  display: grid;
+  gap: clamp(1.1rem, 3vw, 2.25rem);
+  grid-template-columns: repeat(2,minmax(0,1fr));
+  align-items: start;
+}
+.gallery[data-hero], .gallery[data-count="1"] { grid-template-columns: 1fr; }
+.gallery:has(> .figure:nth-child(3)) > .figure:first-child { grid-column: 1 / -1; }
+.figure { min-width: 0; margin: 0; }
+.imageButton {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 100%;
+  isolation: isolate;
+  overflow: hidden;
+  background: var(--muted);
+  border: 1px solid var(--border);
+  border-radius: .55rem;
+  cursor: zoom-in;
+  min-height: 10rem;
+}
+.imageButton img {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: 44rem;
+  object-fit: contain;
+  transition: scale 180ms ease;
+}
+.gallery[data-hero] .imageButton { aspect-ratio: 16/9; max-height: 48rem; }
+.gallery[data-hero] .imageButton img { position: absolute; inset: 0; width: 100%; height: 100%; max-height: none; min-height: 0; min-width: 0; object-fit: contain; }
+.imageButton:focus-visible { outline-offset: 4px; }
+.unavailable {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  font-size: .8rem;
+  color: var(--muted-foreground);
+  z-index: 0;
+}
+.expand {
+  position: absolute;
+  bottom: .65rem;
+  right: .65rem;
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  background: var(--foreground);
+  color: var(--background);
+  border-radius: 50%;
+  box-shadow: 0 3px 12px #0003;
+}
+.caption {
+  padding: .65rem .1rem 0;
+  font-size: .83rem;
+  line-height: 1.55;
+  color: var(--muted-foreground);
+}
+.dialog {
+  position: fixed;
+  inset: 0;
+  margin: auto;
+  width: min(93vw, 72rem);
+  max-width: none;
+  max-height: 92dvh;
+  padding: .9rem;
+  overflow-y: auto;
+  background: var(--card);
+  color: var(--foreground);
+  border: 1px solid var(--border);
+  border-radius: .7rem;
+  box-shadow: 0 12px 80px #0005;
+}
+.dialog::backdrop { background: #151310d9; }
+.dialogHeader, .dialogNavigation { display: flex; align-items: center; justify-content: space-between; gap: .65rem; }
+.dialogHeader { padding-bottom: .65rem; font: 500 .75rem/1.4 var(--font-mono); }
+.dialogNavigation { justify-content: center; padding-top: .65rem; }
+.control {
+  width: 2.75rem;
+  height: 2.75rem;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--border);
+  color: var(--foreground);
+  background: var(--background);
+  transition: color .15s, background-color .15s;
+}
+.control:hover { background: var(--foreground); color: var(--background); }
+.dialogImage { min-height: 9rem; position: relative; isolation: isolate; background: var(--muted); display: grid; place-items: center; }
+.dialogImage img { display: block; width: 100%; max-height: 67dvh; object-fit: contain; }
+.dialogCaption { margin: .55rem .1rem 0; color: var(--muted-foreground); font-size: .85rem; line-height: 1.5; }
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .imageButton:hover img { scale: 1.012; }
+}
+@media (max-width: 45rem) {
+  .gallery { grid-template-columns: 1fr; }
+  .gallery[data-hero] .imageButton { aspect-ratio: 4/3; }
+}
+
+.gallery[data-hero][data-portrait] {
+  grid-template-columns: repeat(3,minmax(0,1fr));
+  gap: clamp(.65rem,2vw,1.5rem);
+  padding: clamp(.8rem,2.5vw,2rem);
+  background: var(--muted);
+  border: 1px solid var(--border);
+  border-radius: .6rem;
+  align-items: start;
+}
+.gallery[data-hero][data-portrait] > .figure:first-child { grid-column: auto; }
+.gallery[data-hero][data-portrait] .imageButton {
+  aspect-ratio: 3/7;
+  max-height: 40rem;
+  background: var(--card);
+  box-shadow: 0 8px 20px #0001;
+}
+.gallery[data-hero][data-portrait] .figure:nth-child(2) .imageButton { background: #211f1e; }
+.gallery .figure[data-portrait] .imageButton img { object-fit: contain; max-height: 40rem; }
+.gallery[data-hero] .figure[data-portrait] .imageButton img { max-height: none; }
+@media (max-width: 40rem) {
+  .gallery[data-hero][data-portrait] { grid-template-columns: repeat(2,minmax(0,1fr)); }
+  .gallery[data-hero][data-portrait] > .figure:first-child { grid-column: 1/-1; }
+  .gallery[data-hero][data-portrait] > .figure:first-child .imageButton { aspect-ratio: 5/7; max-height: 30rem; }
+  .gallery[data-hero][data-portrait] .imageButton { aspect-ratio: 2/5; }
+  .gallery[data-hero][data-portrait] .caption { font-size: .73rem; }
+}

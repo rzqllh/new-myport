@@ -1,6 +1,8 @@
 "use client";
 
 import Link from "next/link";
+import { ArrowUpRight } from "@phosphor-icons/react";
+import styles from "./footer.module.css";
 import { usePathname } from "next/navigation";
 import {
   PUBLIC_UI,
@@ -60,28 +62,28 @@ export function Footer({
   ].filter((item): item is [string, string] => Boolean(item[1]));
 
   return (
-    <footer data-print-hidden className="border-t border-border">
-      <div className="editorial-container py-14 md:py-18">
-        <div className="grid gap-10 lg:grid-cols-[1.2fr_.8fr_.8fr]">
-          <div className="max-w-xl">
-            <p className="font-display text-2xl font-semibold tracking-tight">
+    <footer data-print-hidden className={styles.footer}>
+      <div className="editorial-container py-14 md:py-20">
+        <div className="grid grid-cols-2 gap-x-6 gap-y-10 lg:grid-cols-[minmax(0,1.6fr)_minmax(0,.55fr)_minmax(0,.55fr)] lg:gap-16">
+          <div className="col-span-2 min-w-0 max-w-xl lg:col-span-1">
+            <p className={styles.title + " font-display font-semibold"}>
               {copy.heading}
             </p>
             {copy.body ? (
-              <p className="mt-3 max-w-lg text-sm leading-6 text-muted-foreground">
+              <p className={styles.muted + " mt-4 max-w-md text-base leading-7"}>
                 {copy.body}
               </p>
             ) : null}
-            <div className="mt-6 flex flex-wrap gap-x-5 gap-y-2 text-sm">
+            <div className="mt-7 flex flex-wrap items-center gap-x-5 gap-y-2 text-sm">
               <Link
                 href={publicPath(locale, "/contact")}
-                className="font-medium text-primary hover:underline"
+                className={styles.action}
               >
-                {copy.contact_cta || labels.contact}
+                {copy.contact_cta || labels.contact}<ArrowUpRight className="size-4" aria-hidden="true" />
               </Link>
               <Link
                 href={publicPath(locale, "/resume")}
-                className="text-muted-foreground hover:text-foreground"
+                className={styles.muted + " inline-flex min-h-11 items-center"}
               >
                 {copy.resume_cta || labels.resume}
               </Link>
@@ -89,15 +91,15 @@ export function Footer({
           </div>
 
           <nav aria-label={ui.navigation}>
-            <p className="mb-3 text-xs font-medium text-muted-foreground">
+            <p className={styles.muted + " mb-2 text-xs font-medium"}>
               {ui.navigation}
             </p>
-            <ul className="space-y-2">
+            <ul className="space-y-0">
               {routes.map((item) => (
                 <li key={item.key}>
                   <Link
                     href={publicPath(locale, item.path)}
-                    className="text-sm text-muted-foreground hover:text-foreground"
+                    className="inline-flex min-h-11 items-center text-sm"
                   >
                     {labels[item.key]}
                   </Link>
@@ -107,17 +109,17 @@ export function Footer({
           </nav>
 
           <div>
-            <p className="mb-3 text-xs font-medium text-muted-foreground">
+            <p className={styles.muted + " mb-2 text-xs font-medium"}>
               {ui.profiles}
             </p>
-            <div className="space-y-2">
+            <div className="space-y-0">
               {profiles.map(([label, href]) => (
                 <a
                   key={label}
                   href={href}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="block text-sm text-muted-foreground hover:text-foreground"
+                  className="flex min-h-11 items-center text-sm"
                 >
                   {label}
                 </a>
@@ -129,7 +131,7 @@ export function Footer({
                       ? social.email
                       : `mailto:${social.email}`
                   }
-                  className="block text-sm text-muted-foreground hover:text-foreground"
+                  className="flex min-h-11 items-center text-sm"
                 >
                   {ui.email}
                 </a>
@@ -138,9 +140,9 @@ export function Footer({
           </div>
         </div>
 
-        <div className="mt-12 flex flex-col gap-2 border-t border-border pt-5 text-xs text-muted-foreground sm:flex-row sm:items-center sm:justify-between">
+        <div className={styles.rule + " " + styles.muted + " mt-12 flex flex-col gap-2 border-t pt-5 text-xs sm:flex-row sm:items-center sm:justify-between"}>
           <span>{siteName}</span>
-          <span>{tagline || `© ${year}`}</span>
+          {tagline ? <span>{tagline}</span> : null}
           <span>© {year}</span>
         </div>
       </div>

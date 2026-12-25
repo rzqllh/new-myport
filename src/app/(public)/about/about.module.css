@@ -1,0 +1,102 @@
+.hero {
+  display: grid;
+  gap: 2rem;
+  align-items: stretch;
+  padding-block: clamp(2.5rem, 7vw, 6rem) clamp(2rem, 5vw, 4.5rem);
+  border-bottom: 1px solid var(--border);
+}
+
+.heroTitle {
+  max-width: 15ch;
+  font-size: clamp(3.6rem, 8vw, 7.25rem);
+  font-weight: 600;
+  line-height: .96;
+  letter-spacing: -.065em;
+  overflow-wrap: anywhere;
+}
+
+.rolePanel {
+  position: relative;
+  isolation: isolate;
+  min-height: 15rem;
+  overflow: hidden;
+  padding: clamp(1.5rem, 3vw, 2.25rem);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 2rem;
+  background: #24211e;
+  color: #f5f2eb;
+  border: 1px solid #4a4138;
+}
+
+.rolePanel::before {
+  content: "";
+  position: absolute;
+  width: 12rem;
+  height: 12rem;
+  right: -5rem;
+  top: -5rem;
+  border: 1px solid #706359;
+  border-radius: 50%;
+  z-index: -1;
+}
+
+.rolePanel :global(a:focus-visible) {
+  outline-color: #f5f2eb;
+}
+
+.rolePanelCopy { color: #d7c9b7; }
+
+.sectionHeading {
+  font-size: clamp(2rem, 4vw, 3.35rem);
+  line-height: 1.02;
+  letter-spacing: -.05em;
+}
+
+.timeline {
+  border-left: 1px solid var(--border);
+  padding-left: clamp(1rem, 3vw, 2rem);
+}
+
+.timelineItem {
+  position: relative;
+  padding-block: 1.2rem;
+}
+
+.timelineItem + .timelineItem {
+  border-top: 1px solid var(--border);
+  margin-top: .75rem;
+}
+
+.timelineItem::before {
+  position: absolute;
+  content: "";
+  top: 1.6rem;
+  left: calc(-1 * clamp(1rem, 3vw, 2rem) - .24rem);
+  width: .45rem;
+  height: .45rem;
+  border-radius: 50%;
+  background: var(--background);
+  border: 1px solid var(--muted-foreground);
+}
+
+.timelineItem[data-current="true"]::before {
+  background: var(--primary);
+  border-color: var(--primary);
+}
+
+.group {
+  border-top: 1px solid var(--foreground);
+  padding-top: 1rem;
+}
+
+@media (min-width: 64rem) {
+  .hero { grid-template-columns: minmax(0, 1.4fr) minmax(0, .75fr); gap: 4rem; }
+}
+
+.heroTextOnly { grid-template-columns: minmax(0, 1fr); }
+
+@media (max-width: 24rem) {
+  .heroTitle { font-size: clamp(2.65rem, 13vw, 3.6rem); }
+}

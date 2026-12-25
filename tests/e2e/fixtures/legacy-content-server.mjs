@@ -44,9 +44,18 @@ const projects = [
   },
 ];
 
+function fixtureImage(label, fill, width, height) {
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${width} ${height}"><rect width="${width}" height="${height}" fill="${fill}"/><text x="50%" y="50%" text-anchor="middle" fill="#ffffff" font-size="36">${label}</text></svg>`;
+  return "data:image/svg+xml;base64," + Buffer.from(svg).toString("base64");
+}
+
 const tables = {
   projects,
-  project_images: [],
+  project_images: [
+    { id: "fixture-image-1", project_id: "fixture-lumina", url: fixtureImage("Fixture project cover", "#28443e", 1200, 720), alt_text: "Fixture project cover", sort_order: 0 },
+    { id: "fixture-image-2", project_id: "fixture-lumina", url: fixtureImage("Fixture workspace overview", "#51374b", 1200, 720), alt_text: "Fixture workspace overview", sort_order: 1 },
+    { id: "fixture-image-3", project_id: "fixture-lumina", url: fixtureImage("Fixture deliverable view", "#514735", 900, 1200), alt_text: "Fixture deliverable view", sort_order: 2 },
+  ],
   blog_posts: [
     {
       id: "fixture-insight",
@@ -74,6 +83,9 @@ createServer((req, res) => {
     res.writeHead(404).end(JSON.stringify({ code: "42P01", message: "Fixture has no v2 table" }));
     return;
   }
-  const rows = tables[table];
+  const projectFilter = new URL(req.url, "http://127.0.0.1").searchParams.get("project_id");
+  const rows = table === "project_images" && projectFilter?.startsWith("eq.")
+    ? tables[table].filter(row => row.project_id === projectFilter.slice(3))
+    : tables[table];
   res.end(JSON.stringify(req.headers.accept?.includes("vnd.pgrst.object") ? rows[0] ?? null : rows));
 }).listen(3001, "127.0.0.1");

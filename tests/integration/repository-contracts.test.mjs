@@ -119,11 +119,13 @@ test("public detail and profile pages avoid hardcoded portfolio fallbacks", () =
 });
 
 test("detail pages follow the editorial hierarchy instead of the old specification template", () => {
-  const workDetail = read("src/app/(public)/projects/[slug]/page.tsx");
+  const workRoute = read("src/app/(public)/projects/[slug]/page.tsx");
+  const workDetail = read("src/features/work/components/case-study-detail.tsx");
   const insightDetail = read("src/app/(public)/blog/[slug]/page.tsx");
 
+  assert.match(workRoute, /<CaseStudyDetail work=\{work\} collection=\{collection\} locale=\{locale\}/);
   assert.doesNotMatch(
-    workDetail,
+    workRoute + workDetail,
     /Project Specifications|01 \/|02 \/|Metrics Banner|fake browser/i
   );
   assert.match(workDetail, /EvidenceFigure/);
@@ -353,12 +355,18 @@ test("optional GitHub activity is cacheable and not a core dynamic dependency", 
 
 test("public media uses responsive provider-safe transformations", () => {
   const helper = read("src/lib/content/public-image.ts");
-  const work = read("src/app/(public)/projects/[slug]/page.tsx");
+  const workRoute = read("src/app/(public)/projects/[slug]/page.tsx");
+  const work = read("src/features/work/components/case-study-detail.tsx");
+  const gallery = read("src/features/work/components/case-study-gallery.tsx");
   const about = read("src/app/(public)/about/page.tsx");
 
   assert.match(helper, /f_auto,q_auto,c_limit/);
+  assert.match(workRoute, /CaseStudyDetail/);
+  assert.match(work, /CaseStudyGallery/);
   assert.match(work, /responsiveImageProps/);
   assert.match(work, /srcSet/);
+  assert.match(gallery, /responsiveImageProps/);
+  assert.match(gallery, /srcSet/);
   assert.match(about, /responsiveImageProps/);
 });
 

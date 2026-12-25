@@ -1,0 +1,38 @@
+.layout {
+  display: grid;
+  gap: clamp(2rem, 5vw, 5.5rem);
+  align-items: start;
+}
+
+.heroTitle {
+  font-size: clamp(3.4rem, 7vw, 6.5rem);
+  line-height: .98;
+  letter-spacing: -.065em;
+  overflow-wrap: anywhere;
+}
+
+.formPanel {
+  position: relative;
+  background: var(--card);
+  border: 1px solid var(--border);
+  padding: clamp(1.1rem, 3.5vw, 2.6rem);
+  min-width: 0;
+}
+
+.formPanel::before {
+  content: "";
+  display: block;
+  width: 2rem;
+  height: .28rem;
+  margin-bottom: 1.4rem;
+  background: var(--primary);
+}
+
+.channel {
+  border-top: 1px solid var(--foreground);
+  padding-top: 1rem;
+}
+
+@media (min-width: 64rem) {
+  .layout { grid-template-columns: minmax(0,.9fr) minmax(0,1.1fr); }
+}
