@@ -128,3 +128,58 @@
   .gallery[data-hero][data-portrait] .imageButton { aspect-ratio: 2/5; }
   .gallery[data-hero][data-portrait] .caption { font-size: .73rem; }
 }
+
+/* Keep captures uncropped. The wide desktop view can sit alongside an actual phone capture. */
+.gallery[data-hero][data-mixed] {
+  grid-template-columns: minmax(0, 2.45fr) minmax(0, 1fr);
+  gap: clamp(.75rem, 2.2vw, 1.75rem);
+  align-items: start;
+}
+.gallery[data-hero][data-mixed] .figure[data-portrait] .imageButton {
+  aspect-ratio: 9 / 18;
+  max-height: 33rem;
+}
+.gallery[data-hero][data-portrait] {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  max-width: 44rem;
+  margin-inline: auto;
+  padding: 0;
+  background: none;
+  border: 0;
+  border-radius: 0;
+}
+.gallery[data-hero][data-portrait][data-count="1"] {
+  grid-template-columns: minmax(0, 21rem);
+  justify-content: center;
+}
+.gallery[data-hero][data-portrait] .imageButton {
+  aspect-ratio: 9 / 20;
+  max-height: 35rem;
+  box-shadow: none;
+}
+.gallery .imageButton { border-radius: .3rem; }
+@media (max-width: 40rem) {
+  .gallery[data-hero][data-mixed] { grid-template-columns: 1fr; }
+  .gallery[data-hero][data-mixed] .figure[data-portrait] { max-width: min(100%, 18rem); width: 100%; margin-inline: auto; }
+  .gallery[data-hero][data-portrait] > .figure:first-child { grid-column: auto; }
+  .gallery[data-hero][data-portrait] > .figure:first-child .imageButton,
+  .gallery[data-hero][data-portrait] .imageButton { aspect-ratio: 9 / 20; max-height: none; }
+}
+.gallery[data-portrait]:not([data-hero]) {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(.7rem, 2vw, 1.4rem);
+}
+.gallery[data-portrait]:not([data-hero])[data-count="1"] { grid-template-columns: minmax(0, 20rem); justify-content: center; }
+.gallery[data-portrait]:not([data-hero])[data-count="2"] { grid-template-columns: repeat(2, minmax(0, 1fr)); max-width: 44rem; margin-inline: auto; }
+.gallery[data-portrait]:not([data-hero]) > .figure:first-child { grid-column: auto; }
+.gallery[data-portrait]:not([data-hero]) .imageButton { aspect-ratio: 9 / 20; max-height: 33rem; }
+.gallery[data-portrait]:not([data-hero]) .imageButton img { position: absolute; inset: 0; height: 100%; max-height: none; }
+.gallery[data-mixed]:not([data-hero]) { grid-template-columns: repeat(3, minmax(0, 1fr)); align-items: start; }
+.gallery[data-mixed]:not([data-hero]) > .figure:not([data-portrait]) { grid-column: span 2; }
+.gallery[data-mixed]:not([data-hero]) > .figure[data-portrait] { grid-column: span 1; }
+@media (max-width: 40rem) {
+  .gallery[data-portrait]:not([data-hero]) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .gallery[data-mixed]:not([data-hero]) { grid-template-columns: 1fr; }
+  .gallery[data-mixed]:not([data-hero]) > .figure:not([data-portrait]), .gallery[data-mixed]:not([data-hero]) > .figure[data-portrait] { grid-column: auto; }
+  .gallery[data-mixed]:not([data-hero]) > .figure[data-portrait] { width: min(100%, 18rem); margin-inline: auto; }
+}

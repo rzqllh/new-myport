@@ -55,7 +55,7 @@ export function CaseStudyGallery({
   const move = (direction: number) => setActive(index => index === null ? null : (index + direction + media.length) % media.length);
 
   return (
-    <div className={styles.gallery} data-hero={hero || undefined} data-count={media.length} data-portrait={media.every(item => item.role === "editorial-screenshot-portrait") || undefined}>
+    <div className={styles.gallery} data-hero={hero || undefined} data-count={media.length} data-portrait={media.every(item => item.role === "editorial-screenshot-portrait") || undefined} data-mixed={media.length > 1 && media.some(item => item.role === "editorial-screenshot-portrait") && media.some(item => item.role !== "editorial-screenshot-portrait") || undefined}>
       {media.map((item, index) => {
         const name = describe(item, index);
         return (

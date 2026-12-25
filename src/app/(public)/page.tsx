@@ -22,7 +22,7 @@ import { responsiveImageProps } from "@/lib/content/public-image";
 import { buttonVariants } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { EditorialReveal } from "@/components/motion/editorial-reveal";
-import { CaseStudyArtwork, getCaseStudyEvidence } from "@/features/work";
+import { getCaseStudyEvidence } from "@/features/work";
 import type { Locale } from "@/types/content";
 import styles from "./landing.module.css";
 
@@ -38,53 +38,30 @@ function formatDate(value: string, locale: Locale, full = false) {
   }).format(new Date(value));
 }
 
-function initials(name: string) {
-  return name.trim().split(/\s+/u).filter(Boolean).slice(0, 3)
-    .map((word) => Array.from(word)[0]?.toLocaleUpperCase()).join("");
-}
-
 function LandingWork({ item, index, locale }: { item: PublicWork; index: number; locale: Locale }) {
-  const evidence = item.cover ? [] : getCaseStudyEvidence(item.slug, locale);
-  const portraits = evidence.filter((media) => media.role === "editorial-screenshot-portrait").slice(0, 3);
-  const spread = portraits.length > 1;
-  const media = item.cover ?? evidence[0] ?? null;
+  const media = item.cover ?? getCaseStudyEvidence(item.slug, locale)[0];
   const cover = media ? responsiveImageProps(media.url, [480, 720, 960, 1280]) : null;
-  const artworkLabel = locale === "id" ? "Ilustrasi karya" : "Project artwork";
-  const caption = spread
-    ? (locale === "id" ? "Tangkapan pengujian antarmuka (bukan layar produksi terkini)." : "UI verification captures (not the current live screens).")
-    : media?.caption ?? artworkLabel;
   return (
-    <article className={styles.workEntry} lang={locale}>
-      <div className={styles.workVisual}>
-        <figure>
-          {spread ? (
-            <div className={styles.evidenceSpread}>
-              {portraits.map((portrait) => (
-                // These are actual, captioned build captures, not mockups.
-                // eslint-disable-next-line @next/next/no-img-element
-                <img key={portrait.id} src={portrait.url} alt={portrait.alt} loading="lazy" decoding="async" />
-              ))}
-            </div>
-          ) : cover && media ? (
-            // CMS media can be hosted on several approved asset providers.
-            // eslint-disable-next-line @next/next/no-img-element
-            <img
-              src={cover.src}
-              srcSet={cover.srcSet}
-              sizes={index === 0 ? "(min-width: 768px) 60vw, 100vw" : "(min-width: 768px) 35vw, 100vw"}
-              alt={media.alt || ""}
-              className={styles.projectImage}
-              loading="lazy"
-              decoding="async"
-              width={960}
-              height={720}
-            />
-          ) : <CaseStudyArtwork work={item} locale={locale} compact={index !== 0} />}
-          {(spread || !cover || media?.caption) && <figcaption className={styles.artCaption}>{caption}</figcaption>}
+    <article className={cn(styles.workEntry, !media && styles.workTextOnly)} lang={locale}>
+      {cover && media ? (
+        <figure className={styles.workVisual}>
+          {/* CMS and verified local images retain their aspect ratio. */}
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src={cover.src}
+            srcSet={cover.srcSet}
+            sizes={index === 0 ? "(min-width: 768px) 60vw, 100vw" : "(min-width: 768px) 35vw, 100vw"}
+            alt={media.alt || ""}
+            className={styles.projectImage}
+            loading="lazy"
+            decoding="async"
+            width={960}
+            height={720}
+          />
+          {media.caption ? <figcaption className={styles.artCaption}>{media.caption}</figcaption> : null}
         </figure>
-      </div>
+      ) : null}
       <div className={styles.workCopy}>
-        <p className={styles.workIndex} aria-hidden="true">{String(index + 1).padStart(2, "0")}</p>
         <h3 className={styles.workTitle}>
           <Link href={publicPath(locale, `/work/${item.slug}`)} className={styles.workTitleLink}>
             <span className={styles.workTitleText}>{item.title}</span><ArrowUpRight aria-hidden="true" className={styles.workArrow} />
@@ -149,6 +126,13 @@ export default async function HomePage({ searchParams }: Props) {
   const capabilityCopy = copy["home.capabilities"];
   const insightCopy = copy["home.insights"];
   const selectedWork = work.slice(0, 4);
+  const feature = selectedWork.find(item => item.cover || getCaseStudyEvidence(item.slug, locale).length);
+  const featureMedia = feature ? feature.cover ?? getCaseStudyEvidence(feature.slug, locale)[0] : null;
+  const featureMobile = feature && !feature.cover
+    ? getCaseStudyEvidence(feature.slug, locale).find(media => media.role === "editorial-screenshot-portrait")
+    : null;
+  const featureImage = featureMedia ? responsiveImageProps(featureMedia.url, [640, 960, 1280]) : null;
+  const remainingWork = selectedWork.filter(item => item.id !== feature?.id);
   const selectedInsights = insights.slice(0, 3);
   const currentExperience = experiences.find((experience) => experience.isCurrent);
   const visibleCapabilities = capabilities.slice(0, 8);
@@ -156,9 +140,29 @@ export default async function HomePage({ searchParams }: Props) {
   const cvUrl = settings.cv.url;
   const portrait = about.photoUrl ? responsiveImageProps(about.photoUrl, [360, 640, 960]) : null;
 
+  const focus = (
+    <aside className={styles.focus}>
+      {currentExperience ? (
+        <>
+          <p className={styles.focusLabel}>{ui.currentFocus}</p>
+          <p className={styles.focusRole}>{currentExperience.role}</p>
+          <p className={styles.focusCompany}>{currentExperience.company}</p>
+          <p className={styles.focusDate}>{locale === "id" ? "Sejak" : "Since"} {formatDate(currentExperience.startDate, locale)}</p>
+        </>
+      ) : about.bio ? (
+        <>
+          <p className={styles.focusLabel}>{ui.professionalThroughLine}</p>
+          <p className={styles.focusCopy}>{about.bio}</p>
+        </>
+      ) : (
+        <Link href={publicPath(locale, "/about")} className={styles.focusLink}>{ui.aboutBackground}<ArrowRight aria-hidden="true" size={16} /></Link>
+      )}
+    </aside>
+  );
+
   return (
     <div className={styles.landing}>
-      <section className={`${styles.frame} ${styles.hero}`} aria-labelledby="landing-name">
+      <section className={cn(styles.frame, styles.hero, feature && styles.featureHero)} aria-labelledby="landing-name">
         <div className={styles.identity}>
           <p className={styles.edition}>
             <span className={styles.editionName}>{locale === "id" ? "Portofolio" : "Portfolio"}</span>
@@ -177,38 +181,45 @@ export default async function HomePage({ searchParams }: Props) {
             {cvUrl ? <a href={cvUrl} target="_blank" rel="noopener noreferrer" className={styles.download}>{ui.downloadFile}</a> : null}
           </div>
         </div>
-
-        <div className={styles.identityCover}>
-          <div className={styles.plate} aria-hidden="true">
-            <span className={styles.monogram}>{initials(hero.name)}</span>
-            <span className={styles.plateMark} />
-            {portrait ? (
-              // The existing public portrait serves as the editorial cover.
-              // eslint-disable-next-line @next/next/no-img-element
+        {feature && featureImage && featureMedia ? (
+          <article className={styles.featureProject}>
+            <figure className={styles.featureFigure}>
+              <div className={cn(styles.featureCanvas, featureMobile && styles.featureCanvasPaired)}>
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img className={styles.featureDesktop} src={featureImage.src} srcSet={featureImage.srcSet} sizes="(min-width: 992px) 480px, 100vw" alt={featureMedia.alt} fetchPriority="high" decoding="async" />
+                {featureMobile ? (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img className={styles.featureMobile} src={featureMobile.url} alt={featureMobile.alt} decoding="async" />
+                ) : null}
+              </div>
+              {featureMedia.caption ? <figcaption className={styles.featureCaption}>{featureMedia.caption}</figcaption> : null}
+            </figure>
+            <p className={styles.featureKicker}>{locale === "id" ? "Karya pilihan" : "Featured project"}</p>
+            <h2 className={styles.featureTitle}>
+              <Link href={publicPath(locale, `/work/${feature.slug}`)}>{feature.title}<ArrowUpRight aria-hidden="true" /></Link>
+            </h2>
+          </article>
+        ) : (
+          <div className={cn(styles.identityCover, !portrait && styles.identityTextOnly)}>
+          {portrait ? (
+            <div className={styles.plate}>
+              {/* eslint-disable-next-line @next/next/no-img-element */}
               <img {...portrait} sizes="(min-width: 992px) 420px, 100vw" alt="" className={styles.portrait} decoding="async" />
-            ) : null}
+            </div>
+          ) : null}
+            {focus}
           </div>
-          <aside className={styles.focus}>
-            {currentExperience ? (
-              <>
-                <p className={styles.focusLabel}>{ui.currentFocus}</p>
-                <p className={styles.focusRole}>{currentExperience.role}</p>
-                <p className={styles.focusCompany}>{currentExperience.company}</p>
-                <p className={styles.focusDate}>{locale === "id" ? "Sejak" : "Since"} {formatDate(currentExperience.startDate, locale)}</p>
-              </>
-            ) : about.bio ? (
-              <>
-                <p className={styles.focusLabel}>{ui.professionalThroughLine}</p>
-                <p className={styles.focusCopy}>{about.bio}</p>
-              </>
-            ) : (
-              <Link href={publicPath(locale, "/about")} className={styles.focusLink}>{ui.aboutBackground}<ArrowRight aria-hidden="true" size={16} /></Link>
-            )}
-          </aside>
-        </div>
+        )}
+        {feature ? <div className={styles.identityContext}>
+          {portrait ? (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img {...portrait} sizes="64px" alt="" className={styles.identityPortrait} loading="lazy" />
+          ) : null}
+          {focus}
+        </div> : null}
       </section>
 
-      <section className={styles.workSection} aria-labelledby="selected-work-heading">
+      {remainingWork.length || !feature ? <section className={styles.workSection} aria-labelledby="selected-work-heading">
         <div className={styles.frame}>
           <EditorialReveal className={styles.sectionHeader}>
             <div>
@@ -217,15 +228,15 @@ export default async function HomePage({ searchParams }: Props) {
             </div>
             <Link href={publicPath(locale, "/work")} className={styles.sectionLink}>{workCopy.cta}<ArrowRight aria-hidden="true" size={16} /></Link>
           </EditorialReveal>
-          {selectedWork.length ? (
+          {remainingWork.length ? (
             <div className={styles.workGrid}>
-              {selectedWork.map((item, index) => <LandingWork key={item.id} item={item} index={index} locale={locale} />)}
+              {remainingWork.map((item, index) => <LandingWork key={item.id} item={item} index={index} locale={locale} />)}
             </div>
           ) : (
             <p className={styles.empty}>{ui.noWork} {locale === "id" ? <Link href="/work" hrefLang="en">{ui.viewEnglishVersion}</Link> : null}</p>
           )}
         </div>
-      </section>
+      </section> : null}
 
       <section className={styles.howSection} aria-labelledby="how-i-work-heading">
         <div className={`${styles.frame} ${styles.howLayout}`}>

@@ -110,57 +110,6 @@
   color: var(--plate-ink);
 }
 
-.plate::before,
-.plate::after {
-  position: absolute;
-  z-index: -1;
-  inset-block: -66% -54%;
-  inset-inline-start: 37%;
-  inline-size: 80%;
-  border: 1px solid rgb(245 242 235 / 34%);
-  border-radius: 50%;
-  transform: rotate(-23deg);
-  content: "";
-}
-
-.plate::after {
-  inset-block: -42% -27%;
-  inset-inline-start: 44%;
-  inline-size: 62%;
-}
-
-.monogram {
-  font-family: var(--font-display);
-  font-size: clamp(4.3rem, 17vw, 9.5rem);
-  font-weight: 600;
-  line-height: 0.75;
-  letter-spacing: -0.11em;
-}
-
-.plateMark {
-  position: absolute;
-  inset-block-start: 1.3rem;
-  inset-inline-end: 1.3rem;
-  inline-size: 2.8rem;
-  block-size: 2.8rem;
-  border-block-start: 1px solid currentColor;
-  border-inline-end: 1px solid currentColor;
-}
-
-.plateMark::before,
-.plateMark::after {
-  position: absolute;
-  inset-block-start: 50%;
-  inset-inline-end: 0;
-  inline-size: 1rem;
-  block-size: 1px;
-  transform: translateY(-50%);
-  background: currentColor;
-  content: "";
-}
-
-.plateMark::after { transform: translateY(-50%) rotate(90deg); }
-
 .portrait {
   position: absolute;
   inset: 0;
@@ -285,27 +234,6 @@
 }
 
 .workCopy { min-width: 0; }
-
-.workIndex {
-  display: flex;
-  align-items: center;
-  gap: 0.7rem;
-  margin-block-end: 0.7rem;
-  color: var(--muted-foreground);
-  font-family: var(--font-mono);
-  font-size: 0.67rem;
-  line-height: 1.55;
-  letter-spacing: 0.03em;
-  text-transform: uppercase;
-}
-
-.workIndex::after {
-  flex: 1;
-  max-width: 3rem;
-  height: 1px;
-  background: var(--border);
-  content: "";
-}
 
 .workTitle {
   font-size: clamp(1.45rem, 3vw, 2rem);
@@ -471,7 +399,6 @@
   .hero { grid-template-columns: minmax(0,1.63fr) minmax(0,1fr); }
   .plate { aspect-ratio: 1.14; }
   .identityCover { transform: translateY(0.8rem); }
-  .monogram { font-size: clamp(6rem,10vw,9.5rem); }
   .howLayout { grid-template-columns: minmax(0,.8fr) minmax(0,1.2fr); }
 }
 
@@ -513,33 +440,57 @@
   .identityCover { animation: folio-arrive 360ms cubic-bezier(.2,.8,.2,1) both; }
 }
 
-.evidenceSpread {
+.identityTextOnly {
+  border: 0;
+  border-block-start: 2px solid var(--primary);
+  background: transparent;
+  box-shadow: none;
+}
+.identityTextOnly .focus { padding-inline: 0; }
+.identityTextOnly .focusLabel::before { border-color: var(--background); }
+.projectImage { aspect-ratio: auto; max-block-size: 36rem; background: var(--card); }
+.workEntry:first-child .projectImage { aspect-ratio: auto; }
+.workTextOnly { padding-block: 1rem; border-block: 1px solid var(--border); }
+@media (min-width: 48rem) {
+  .workEntry.workTextOnly:first-child { display: block; }
+}
+
+/* The first project carries the visual weight; the identity stays editorial. */
+.featureHero { align-items: start; padding-block: clamp(1.8rem, 4vw, 4rem) clamp(2.5rem, 4.6vw, 4.25rem); }
+.featureHero .name { font-size: clamp(3rem, 5.6vw, 5.6rem); }
+.identityContext { display: flex; gap: 1rem; align-items: flex-start; border-block-start: 1px solid var(--border); }
+.identityContext .focus { min-width: 0; padding: 1rem 0 0; }
+.identityPortrait { width: 64px; height: 64px; object-fit: cover; margin-top: 1rem; }
+.identityContext .focusLabel { margin-block-end: .45rem; }
+.identityContext .focusLabel::before { display: none; }
+.identityContext .focusRole { font-size: 1.15rem; }
+.identityContext .focusCompany, .identityContext .focusDate { margin-block-start: .2rem; }
+.featureProject { min-width: 0; position: relative; }
+.featureFigure { margin: 0; }
+.featureCanvas {
+  position: relative;
   display: grid;
-  grid-auto-flow: column;
-  grid-auto-columns: minmax(0,1fr);
   align-items: center;
-  justify-items: center;
-  gap: clamp(.4rem, 1.6vw, 1rem);
-  padding: clamp(.75rem, 3vw, 2.1rem);
-  background: #202c43;
-  border: 1px solid #404e66;
-  overflow: hidden;
+  min-width: 0;
+  padding: clamp(.85rem, 2.1vw, 1.8rem);
+  background: var(--folio-ink);
+  border-inline-start: clamp(.3rem, .7vw, .6rem) solid var(--folio-red);
+  box-shadow: .55rem .55rem 0 var(--secondary);
 }
-
-.evidenceSpread img {
-  display: block;
-  width: 100%;
-  height: clamp(13.75rem, 28vw, 25rem);
-  object-fit: contain;
-  filter: drop-shadow(0 .6rem .9rem rgb(0 0 0 / 28%));
+.featureCanvas img { display: block; width: 100%; min-width: 0; height: auto; }
+.featureDesktop { border: 1px solid rgb(255 255 255 / 25%); }
+.featureCanvas .featureMobile { display: none; }
+.featureCaption { margin-block-start: .8rem; color: var(--muted-foreground); font-size: .72rem; line-height: 1.5; }
+.featureKicker { margin-block-start: 1.15rem; font-family: var(--font-mono); color: var(--primary); font-size: .7rem; font-weight: 600; text-transform: uppercase; letter-spacing: .06em; }
+.featureTitle { margin-top: .45rem; font: 600 clamp(1.5rem, 2.7vw, 2.2rem)/1.12 var(--font-display); letter-spacing: -.04em; overflow-wrap: anywhere; }
+.featureTitle a { display: inline-flex; align-items: baseline; gap: .45rem; text-decoration-thickness: 1px; text-underline-offset: .15em; }
+.featureTitle a:hover { text-decoration: underline; color: var(--primary); }
+.featureTitle a svg { width: .95em; height: .95em; flex-shrink: 0; align-self: center; color: var(--primary); }
+@media (min-width: 62rem) {
+  .featureHero { grid-template-columns: minmax(0,.95fr) minmax(0,1.25fr); grid-template-areas: "identity feature" "context feature"; align-items: start; gap: 1.35rem clamp(2rem, 4vw, 3.6rem); }
+  .featureHero .identity { grid-area: identity; align-self: end; }
+  .featureProject { grid-area: feature; align-self: center; }
+  .identityContext { grid-area: context; }
+  .featureCanvasPaired { grid-template-columns: minmax(0,1fr) minmax(0,.27fr); align-items: end; gap: .7rem; }
+  .featureCanvas .featureMobile { display: block; border: 1px solid rgb(255 255 255 / 25%); }
 }
-
-.evidenceSpread img:nth-child(2) { translate: 0 .35rem; }
-.evidenceSpread img:nth-child(3) { translate: 0 -.35rem; }
-
-.workEntry:not(:first-child) .evidenceSpread {
-  padding: .75rem;
-  gap: .35rem;
-}
-
-.workEntry:not(:first-child) .evidenceSpread img { height: clamp(9rem, 20vw, 15rem); }

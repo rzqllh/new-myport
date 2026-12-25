@@ -10,7 +10,9 @@ test.describe("editorial project detail", () => {
     await expect(page.getByText("The reader tracks title and chapter identity", { exact: false })).toBeVisible();
     await expect(page.locator("main")).toContainText("Technology");
     await expect(page.locator("main")).not.toContainText("Image unavailable");
-    await expect(page.getByRole("heading", { name: "Keep exploring" })).toBeVisible();
+    await expect(page.locator("main")).not.toContainText("Project scope diagram");
+    await expect(page.locator("main img")).toHaveCount(0);
+    await expect(page.getByRole("heading", { name: "More work" })).toBeVisible();
     await expect(page.locator("main").getByRole("link", { name: "Lumina", exact: true })).toHaveAttribute("href", "/work/fixture-workspace");
   });
 
@@ -47,4 +49,29 @@ test.describe("editorial project detail", () => {
       await page.screenshot({ path: testInfo.outputPath(slug + "-320.png"), fullPage: true, animations: "disabled" });
     }
   });
+});
+
+
+test("legacy authored headings have semantic and stable anchors; markup stays literal", async ({ page }) => {
+  test.skip(process.env.PORTFOLIO_LEGACY_FIXTURE !== "1", "Uses isolated public content fixture");
+  await page.goto("/work/fixture-workspace");
+  await expect(page.getByRole("heading", { name: "How it works", exact: true })).toHaveCount(0);
+  await expect(page.getByRole("heading", { name: "Configure a project", level: 2 })).toHaveCount(2);
+  await expect(page.getByRole("heading", { name: "Café & symbols!", level: 2 })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Empty trailing heading" })).toHaveCount(0);
+  await expect(page.getByText("An introduction before the authored sections.", { exact: true })).toBeVisible();
+  await expect(page.getByText("Literal <b>markup</b> and [a link](https://example.test) stay as text.", { exact: true })).toBeVisible();
+  await expect(page.locator("main a[href='https://example.test']")).toHaveCount(0);
+  await expect(page.locator("main b").filter({ hasText: "markup" })).toHaveCount(0);
+  const nav = page.getByRole("navigation", { name: "Contents" });
+  await expect(nav.locator('a[href="#story-configure-a-project"]')).toHaveCount(1);
+  const second = nav.locator('a[href="#story-configure-a-project-2"]');
+  await expect(second).toHaveCount(1);
+  await second.click();
+  await expect(page).toHaveURL(/#story-configure-a-project-2$/);
+  await expect(page.locator("#story-configure-a-project-2")).toHaveCount(1);
+  await expect(page.locator("#story-cafe-symbols")).toHaveCount(1);
+  await page.goto("/work/fixture-workspace#story-cafe-symbols");
+  await expect(page.locator("#story-cafe-symbols-heading")).toBeVisible();
+  await expect(page.locator("main")).not.toContainText("## Configure a project");
 });

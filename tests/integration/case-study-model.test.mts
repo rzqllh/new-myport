@@ -4,7 +4,7 @@ import { existsSync } from "node:fs";
 import { getCaseStudyEvidence } from "../../src/features/work/lib/case-study-evidence.ts";
 import { caseStudyProfile, selectCaseStudyMedia } from "../../src/features/work/lib/case-study-model.ts";
 
-test("the nine published project identities have distinct, localized visual scope profiles", () => {
+test("legacy configured project profiles have distinct, localized metadata", () => {
   const slugs = ["yomirra", "lumina", "mawmaw-interior", "summai", "rangkai", "hadzkashop-pos", "forma", "voltune", "bca-mobile-ui-analysis"];
   const profiles = slugs.map(slug => caseStudyProfile(slug, "en"));
   assert.equal(new Set(profiles.map(profile => profile?.tone)).size, slugs.length);
@@ -31,14 +31,39 @@ test("cover and gallery select the primary image and avoid duplicate media", () 
 });
 
 
-test("actual supplemental captures are local, project-specific, and explicitly qualified", () => {
-  assert.equal(getCaseStudyEvidence("unknown", "en").length, 0);
-  for (const slug of ["mawmaw-interior", "yomirra"]) {
-    for (const item of getCaseStudyEvidence(slug, "en")) {
-      assert.ok(item.caption?.includes("not the current live"));
+test("actual supplemental captures are local, project-specific, and explicitly qualified; excluded projects have no new media", () => {
+  for (const slug of ["unknown", "summai", "forma", "bca-mobile-ui-analysis"]) assert.equal(getCaseStudyEvidence(slug, "en").length, 0);
+  for (const slug of ["mawmaw-interior", "yomirra", "lumina", "rangkai", "voltune", "hadzkashop-pos"]) {
+    const items = getCaseStudyEvidence(slug, "en");
+    const translated = getCaseStudyEvidence(slug, "id");
+    assert.ok(items.length >= 2);
+    assert.ok(items.some(item => item.role === "editorial-screenshot-desktop"));
+    assert.ok(items.some(item => item.role === "editorial-screenshot-portrait"));
+    assert.deepEqual(translated.map(item => item.url), items.map(item => item.url));
+    for (const item of items) {
+      assert.ok(item.caption && item.alt);
       assert.ok(existsSync(new URL("../../public" + item.url, import.meta.url)));
-      assert.ok(item.alt);
     }
-    assert.ok(getCaseStudyEvidence(slug, "id").every(item => item.caption?.includes("bukan")));
+    assert.ok(items.every(item => /not the current live|not a live account|no project files changed|No cleanup performed|no sale or payment completed/i.test(item.caption ?? "")));
   }
+});
+
+test("editorial media plan uses managed cover first and deduplicates verified supplemental images", async () => {
+  const { planCaseStudyMedia } = await import("../../src/features/work/lib/case-study-model.ts");
+  const media = (id: string, url: string, role: string) => ({ id, url, role, caption: null, alt: "", sortOrder: 0 });
+  const cover = media("a", "/cover.webp", "cover");
+  const managed = media("b", "/gallery.webp", "gallery");
+  const duplicate = media("c", "/gallery.webp", "editorial-screenshot-desktop");
+  const supplemental = media("d", "/screen.webp", "editorial-screenshot-portrait");
+  assert.deepEqual(planCaseStudyMedia(cover, [managed], [duplicate, supplemental]), { opening: [cover], gallery: [managed, supplemental] });
+});
+
+test("a real desktop and mobile capture open together; remaining verified screenshots stay in the story gallery", async () => {
+  const { planCaseStudyMedia } = await import("../../src/features/work/lib/case-study-model.ts");
+  const media = (id: string, role: string) => ({ id, url: "/" + id + ".webp", role, caption: null, alt: "", sortOrder: 0 });
+  const phone = media("phone", "editorial-screenshot-portrait");
+  const desktop = media("desktop", "editorial-screenshot-desktop");
+  const details = media("detail", "editorial-inline");
+  assert.deepEqual(planCaseStudyMedia(null, [], [phone, desktop, details]), { opening: [desktop, phone], gallery: [details] });
+  assert.deepEqual(planCaseStudyMedia(null, [], []), { opening: [], gallery: [] });
 });

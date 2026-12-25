@@ -3,10 +3,11 @@ import { expect, test } from "@playwright/test";
 test.describe("editorial collections", () => {
   test.skip(process.env.PORTFOLIO_LEGACY_FIXTURE !== "1", "Uses isolated public content");
 
-  test("Work has actual project artwork and shareable filters", async ({ page }) => {
+  test("Work preserves no-media listing and shareable filters", async ({ page }) => {
     await page.goto("/work");
     await expect(page.getByRole("link", { name: "Yomirra", exact: true })).toBeVisible();
-    await expect(page.locator("article").first().locator("[data-compact]")).toBeVisible();
+    await expect(page.locator("article").first().locator("[data-compact]")).toHaveCount(0);
+    await expect(page.locator("article").first().locator("img")).toHaveCount(0);
     await page.getByRole("link", { name: /^Tools/ }).click();
     await expect(page).toHaveURL(/type=tool/);
     await expect(page.getByRole("link", { name: "Arcwrit", exact: true })).toBeVisible();
