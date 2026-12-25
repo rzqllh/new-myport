@@ -10,6 +10,7 @@ import {
   publicPath,
 } from "@/lib/content/public-routes";
 import { EditorialReveal } from "@/components/motion/editorial-reveal";
+import { WorkPreview } from "@/features/work";
 
 interface Props {
   searchParams: Promise<{ locale?: string }>;
@@ -56,15 +57,17 @@ export default async function ProjectsPage({ searchParams }: Props) {
   const { collection: result, contentLocale } = presentation;
   const fallback = contentLocale !== locale;
   const work = result.items;
+  const featured = work.filter((item) => item.featured);
+  const more = work.filter((item) => !item.featured);
 
   return (
-    <div className="editorial-container py-16 md:py-24">
+    <div className="editorial-container py-12 md:py-16">
       <EditorialReveal>
         <header className="max-w-3xl">
-        <h1 className="font-display text-5xl font-semibold tracking-[-0.045em] sm:text-6xl">
+        <h1 className="font-display text-4xl font-semibold tracking-[-0.04em] sm:text-5xl">
           {copy["work.index"].title}
         </h1>
-        <p className="mt-5 text-lg leading-8 text-muted-foreground">
+        <p className="mt-4 text-lg leading-8 text-muted-foreground">
           {copy["work.index"].intro}
         </p>
         </header>
@@ -81,60 +84,24 @@ export default async function ProjectsPage({ searchParams }: Props) {
 
       {work.length ? (
         <EditorialReveal delay={0.04}>
-          <div className="mt-14 divide-y divide-border border-y border-border">
-          {work.map((item) => (
-            <article
-              key={item.id}
-              lang={fallback ? "en" : undefined}
-              className="-mx-2 grid gap-6 px-2 py-8 transition-colors duration-150 hover:bg-card/45 lg:grid-cols-[minmax(0,1fr)_230px]"
-            >
-              <div className="min-w-0">
-                <div className="flex flex-wrap items-baseline gap-x-3 gap-y-2">
-                  <h2 className="font-display text-2xl font-semibold sm:text-3xl">
-                    <Link
-                      href={publicPath(contentLocale, `/work/${item.slug}`)}
-                      hrefLang={contentLocale}
-                      className="transition-colors duration-150 hover:text-primary"
-                    >
-                      {item.title}
-                    </Link>
-                  </h2>
-                  {item.featured ? (
-                    <span className="text-xs text-muted-foreground">{PUBLIC_UI[contentLocale].selected}</span>
-                  ) : null}
-                </div>
-
-                {item.summary ? (
-                  <p className="mt-3 max-w-3xl text-sm leading-6 text-muted-foreground sm:text-base sm:leading-7">
-                    {item.summary}
-                  </p>
-                ) : null}
-
-                {item.technologies.length ? (
-                  <p className="mt-4 text-xs leading-5 text-muted-foreground">
-                    {item.technologies.join(" · ")}
-                  </p>
-                ) : null}
+          {featured.length ? (
+            <section lang={contentLocale} className="mt-10">
+              <h2 className="mb-4 font-display text-lg font-semibold">{PUBLIC_UI[contentLocale].selectedWork}</h2>
+              <div className="grid gap-x-10 sm:grid-cols-2">
+                {featured.map((item) => <WorkPreview key={item.id} item={item} locale={contentLocale} showTechnologies />)}
               </div>
-
-              <div className="flex flex-col items-start gap-3 text-sm text-muted-foreground lg:items-end lg:text-right">
-                <div>
-                  <p className="capitalize">
-                    {item.discipline.replace("-", " ")} · {item.workType.replace("-", " ")}
-                  </p>
-                  {item.role ? <p className="mt-1">{item.role}</p> : null}
-                </div>
-                <Link
-                  href={publicPath(contentLocale, `/work/${item.slug}`)}
-                  hrefLang={contentLocale}
-                  className="font-medium text-primary hover:underline"
-                >
-                  {PUBLIC_UI[contentLocale].read}
-                </Link>
+            </section>
+          ) : null}
+          {more.length ? (
+            <section lang={contentLocale} className="mt-10">
+              <h2 className="mb-4 font-display text-lg font-semibold">
+                {contentLocale === "id" ? "Proyek lain" : "More projects"}
+              </h2>
+              <div className="grid gap-x-10 sm:grid-cols-2">
+                {more.map((item) => <WorkPreview key={item.id} item={item} locale={contentLocale} showTechnologies />)}
               </div>
-            </article>
-          ))}
-          </div>
+            </section>
+          ) : null}
         </EditorialReveal>
       ) : (
         <div className="mt-14 border-y border-dashed border-border py-12">

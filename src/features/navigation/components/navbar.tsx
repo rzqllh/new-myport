@@ -85,7 +85,7 @@ export function Navbar({
       className="sticky top-0 z-50 border-b border-border bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/90"
     >
       <nav
-        className="editorial-container flex h-16 items-center justify-between gap-6"
+        className="editorial-container flex h-16 items-center justify-between gap-2 lg:gap-6"
         aria-label={ui.navigation}
       >
         <Link
@@ -95,7 +95,7 @@ export function Navbar({
           {siteName}
         </Link>
 
-        <div className="hidden items-center gap-1 md:flex">
+        <div className="hidden items-center gap-1 lg:flex">
           {routes.map((item) => {
             const href = publicPath(locale, item.path);
             const active =
@@ -152,7 +152,7 @@ export function Navbar({
           >
             {locale === "en" ? "ID" : "EN"}
           </a>
-          <ThemeToggle />
+          <ThemeToggle locale={locale} />
           <Button
             variant="outline"
             size="sm"
@@ -163,10 +163,11 @@ export function Navbar({
           </Button>
         </div>
 
-        <div className="flex items-center gap-1 md:hidden">
+        <div className="flex items-center gap-0 lg:hidden">
           <Button
             variant="ghost"
             size="icon"
+            className="size-11"
             onClick={() => setSearchOpen(true)}
             aria-label={ui.searchOpen}
           >
@@ -175,16 +176,16 @@ export function Navbar({
           <a
             href={localeHref}
             hrefLang={locale === "en" ? "id" : "en"}
-            className="px-2 py-2 text-xs font-medium text-muted-foreground"
+            className="flex min-h-11 min-w-11 items-center justify-center text-xs font-medium text-muted-foreground"
             aria-label={ui.switchLanguage}
           >
             {locale === "en" ? "ID" : "EN"}
           </a>
-          <ThemeToggle />
+          <ThemeToggle locale={locale} />
           <Sheet>
             <SheetTrigger
               render={
-                <Button variant="ghost" size="icon" aria-label={ui.navigation} />
+                <Button variant="ghost" size="icon" className="size-11" aria-label={ui.navigation} />
               }
             >
               <List className="size-5" />

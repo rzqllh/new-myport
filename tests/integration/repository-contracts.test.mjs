@@ -211,8 +211,11 @@ test("legacy Work compatibility labels the English archive without advertising i
   const detail = read("src/app/(public)/projects/[slug]/page.tsx");
   assert.match(index, /resolveWorkIndexPresentation/);
   assert.match(index, /Daftar berikut ditampilkan dalam bahasa Inggris/);
-  assert.match(index, /lang=\{fallback \? "en" : undefined\}/);
-  assert.match(index, /publicPath\(contentLocale,/);
+  const preview = read("src/features/work/components/work-preview.tsx");
+  assert.match(index, /lang=\{contentLocale\}/);
+  assert.match(index, /locale=\{contentLocale\}/);
+  assert.match(preview, /lang=\{locale\}/);
+  assert.match(preview, /publicPath\(locale,/);
   assert.match(index, /robots: \{ index: false, follow: true \}/);
   assert.match(index, /alternateLanguages\("\/work", \{ id: !fallback \}\)/);
   assert.match(detail, /readLocalizedWorkDetail/);

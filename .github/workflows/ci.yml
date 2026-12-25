@@ -78,7 +78,8 @@ jobs:
     timeout-minutes: 15
 
     env:
-      NEXT_PUBLIC_SUPABASE_URL: https://example.supabase.co
+      PORTFOLIO_LEGACY_FIXTURE: "1"
+      NEXT_PUBLIC_SUPABASE_URL: http://127.0.0.1:3001
       NEXT_PUBLIC_SUPABASE_ANON_KEY: ci-placeholder-anon-key
       NEXT_PUBLIC_SITE_URL: http://127.0.0.1:3000
       CHAT_SESSION_SECRET: ci-placeholder-chat-session-secret-at-least-32-characters
@@ -107,3 +108,13 @@ jobs:
 
       - name: Browser release checks
         run: pnpm test:e2e
+
+
+      - name: Upload public visual evidence
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: portfolio-visual-evidence
+          path: test-results/**/*.png
+          if-no-files-found: ignore
+          retention-days: 7

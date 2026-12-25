@@ -18,6 +18,7 @@ import {
 } from "@/lib/content/public-routes";
 import { Button } from "@/components/ui/button";
 import { EditorialReveal } from "@/components/motion/editorial-reveal";
+import { WorkPreview } from "@/features/work";
 
 interface Props {
   searchParams: Promise<{ locale?: string }>;
@@ -86,23 +87,24 @@ export default async function HomePage({ searchParams }: Props) {
 
   return (
     <div>
-      <section className="editorial-container grid min-h-[72vh] items-center gap-12 py-20 lg:grid-cols-[minmax(0,1.25fr)_minmax(260px,.75fr)] lg:py-28">
+      <section className="editorial-container grid items-center gap-8 py-12 md:py-18 lg:grid-cols-[minmax(0,1.7fr)_minmax(240px,.8fr)] lg:gap-12">
         <EditorialReveal className="max-w-4xl">
           {availability ? (
             <p className="mb-5 text-sm text-muted-foreground">{availability}</p>
           ) : null}
 
-          <h1 className="font-display text-5xl font-semibold tracking-[-0.05em] sm:text-6xl lg:text-7xl">
+          <h1 className="font-display max-w-3xl text-4xl font-semibold tracking-[-0.04em] sm:text-5xl lg:text-6xl">
             {copy["home.hero"].name}
           </h1>
 
-          <p className="mt-7 max-w-3xl text-xl leading-8 text-muted-foreground sm:text-2xl sm:leading-9">
+          <p className="mt-5 max-w-2xl text-lg leading-8 text-muted-foreground sm:text-xl">
             {copy["home.hero"].positioning}
           </p>
 
-          <div className="mt-9 flex flex-wrap items-center gap-3">
+          <div className="mt-7 flex flex-wrap items-center gap-3">
             <Button
               size="lg"
+              className="min-h-11 px-4"
               render={<Link href={publicPath(locale, "/work")} />}
               nativeButton={false}
             >
@@ -112,6 +114,7 @@ export default async function HomePage({ searchParams }: Props) {
             <Button
               variant="outline"
               size="lg"
+              className="min-h-11 px-4"
               render={<Link href={publicPath(locale, "/resume")} />}
               nativeButton={false}
             >
@@ -132,7 +135,7 @@ export default async function HomePage({ searchParams }: Props) {
         </EditorialReveal>
 
         <EditorialReveal delay={0.06}>
-          <aside className="border-l border-border pl-6 lg:pl-8">
+          <aside className="border-t border-border pt-5 lg:border-l lg:border-t-0 lg:pl-6 lg:pt-0">
           {currentExperience ? (
             <div>
               <div className="flex items-center gap-2 text-xs text-muted-foreground">
@@ -153,17 +156,15 @@ export default async function HomePage({ searchParams }: Props) {
           ) : about.bio ? (
             <p className="text-sm leading-6 text-muted-foreground">{about.bio}</p>
           ) : (
-            <p className="text-sm leading-6 text-muted-foreground">
-              {locale === "id"
-                ? "Detail profil sedang disiapkan."
-                : "Portfolio content is being prepared."}
-            </p>
+            <Link href={publicPath(locale, "/about")} className="text-sm font-medium text-primary hover:underline">
+              {ui.aboutBackground}
+            </Link>
           )}
           </aside>
         </EditorialReveal>
       </section>
 
-      <section className="border-t border-border py-20 md:py-24">
+      <section className="border-t border-border py-12 md:py-16">
         <EditorialReveal className="editorial-container">
           <div className="flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
             <div className="max-w-2xl">
@@ -183,56 +184,18 @@ export default async function HomePage({ searchParams }: Props) {
           </div>
 
           {selectedWork.length ? (
-            <div className="mt-10 divide-y divide-border border-y border-border">
-              {selectedWork.map((item, index) => (
-                <article
-                  key={item.id}
-                  className="-mx-2 grid gap-5 px-2 py-7 transition-colors duration-150 hover:bg-card/45 md:grid-cols-[48px_minmax(0,1fr)_220px] md:items-start"
-                >
-                  <span className="text-xs tabular-nums text-muted-foreground">
-                    {String(index + 1).padStart(2, "0")}
-                  </span>
-                  <div>
-                    <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
-                      <h3 className="font-display text-2xl font-semibold">
-                        <Link
-                          href={publicPath(locale, `/work/${item.slug}`)}
-                          className="transition-colors duration-150 hover:text-primary"
-                        >
-                          {item.title}
-                        </Link>
-                      </h3>
-                      <span className="text-xs text-muted-foreground">
-                        {item.discipline.replace("-", " ")}
-                      </span>
-                    </div>
-                    {item.summary ? (
-                      <p className="mt-2 max-w-3xl text-sm leading-6 text-muted-foreground">
-                        {item.summary}
-                      </p>
-                    ) : null}
-                  </div>
-                  <div className="text-sm text-muted-foreground md:text-right">
-                    {item.role ? <p>{item.role}</p> : null}
-                    <Link
-                      href={publicPath(locale, `/work/${item.slug}`)}
-                      className="mt-2 inline-flex items-center gap-1 text-primary hover:underline"
-                    >
-                      {ui.readCaseStudy}
-                    </Link>
-                  </div>
-                </article>
-              ))}
+            <div className="mt-8 grid gap-x-10 sm:grid-cols-2">
+              {selectedWork.map((item) => <WorkPreview key={item.id} item={item} locale={locale} />)}
             </div>
           ) : (
             <p className="mt-10 border-y border-dashed border-border py-8 text-sm text-muted-foreground">
-              {ui.noWork}
+              {ui.noWork} {locale === "id" ? <Link href="/work" hrefLang="en" className="font-medium text-primary hover:underline">{ui.viewEnglishVersion}</Link> : null}
             </p>
           )}
         </EditorialReveal>
       </section>
 
-      <section className="border-t border-border bg-card/35 py-20 md:py-24">
+      <section className="border-t border-border bg-card/35 py-12 md:py-16">
         <EditorialReveal className="editorial-container grid gap-10 lg:grid-cols-[minmax(0,.85fr)_minmax(0,1.15fr)]">
           <div className="max-w-xl">
             <h2 className="font-display text-3xl font-semibold sm:text-4xl">
@@ -271,7 +234,7 @@ export default async function HomePage({ searchParams }: Props) {
         </EditorialReveal>
       </section>
 
-      <section className="border-t border-border py-20 md:py-24">
+      <section className="border-t border-border py-12 md:py-16">
         <EditorialReveal className="editorial-container">
           <div className="flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
             <div className="max-w-2xl">
@@ -325,31 +288,13 @@ export default async function HomePage({ searchParams }: Props) {
             </div>
           ) : (
             <p className="mt-10 border-y border-dashed border-border py-8 text-sm text-muted-foreground">
-              {ui.noInsights}
+              {ui.noInsights} {locale === "id" ? <Link href="/insights" hrefLang="en" className="font-medium text-primary hover:underline">{ui.viewEnglishVersion}</Link> : null}
             </p>
           )}
         </EditorialReveal>
       </section>
 
-      <section className="border-t border-border py-16">
-        <EditorialReveal className="editorial-container flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
-          <div>
-            <h2 className="font-display text-2xl font-semibold">
-              {copy.footer.heading}
-            </h2>
-            <p className="mt-2 max-w-2xl text-sm leading-6 text-muted-foreground">
-              {copy.footer.body}
-            </p>
-          </div>
-          <Button
-            variant="outline"
-            render={<Link href={publicPath(locale, "/contact")} />}
-            nativeButton={false}
-          >
-            {copy.footer.contact_cta || ui.contact}
-          </Button>
-        </EditorialReveal>
-      </section>
+
     </div>
   );
 }

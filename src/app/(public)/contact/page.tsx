@@ -54,7 +54,7 @@ export default async function ContactPage({ searchParams }: Props) {
   const availability = settings.profile.availability;
 
   return (
-    <div className="editorial-container py-16 md:py-24">
+    <div className="editorial-container py-12 md:py-16">
       <EditorialReveal>
         <div className="grid gap-14 lg:grid-cols-[minmax(0,.75fr)_minmax(0,1.25fr)] lg:gap-20">
         <header className="max-w-xl">
@@ -72,11 +72,11 @@ export default async function ContactPage({ searchParams }: Props) {
                 <dd className="mt-2 flex flex-wrap items-center gap-3">
                   <a
                     href={`mailto:${email}`}
-                    className="font-medium text-primary hover:underline"
+                    className="break-all font-medium text-primary hover:underline"
                   >
                     {email}
                   </a>
-                  <CopyEmailButton email={email} variant="badge" />
+                  <CopyEmailButton email={email} locale={locale} variant="badge" />
                 </dd>
               </div>
             ) : null}

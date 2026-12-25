@@ -4,8 +4,9 @@ import { useEffect, useState } from "react";
 import { Moon, Sun } from "@phosphor-icons/react";
 import { useTheme } from "next-themes";
 import { Button } from "@/components/ui/button";
+import type { Locale } from "@/types/content";
 
-export function ThemeToggle() {
+export function ThemeToggle({ locale = "en" }: { locale?: Locale }) {
   const { resolvedTheme, setTheme } = useTheme();
   const [mounted, setMounted] = useState(false);
 
@@ -14,7 +15,7 @@ export function ThemeToggle() {
 
   if (!mounted) {
     return (
-      <Button variant="ghost" size="icon" aria-label="Toggle theme" disabled>
+      <Button variant="ghost" size="icon" className="size-11" aria-label={locale === "id" ? "Ganti tema" : "Toggle theme"} disabled>
         <span className="size-[18px]" />
       </Button>
     );
@@ -26,8 +27,9 @@ export function ThemeToggle() {
     <Button
       variant="ghost"
       size="icon"
+      className="size-11"
       onClick={() => setTheme(dark ? "light" : "dark")}
-      aria-label={dark ? "Switch to light mode" : "Switch to dark mode"}
+      aria-label={locale === "id" ? (dark ? "Pilih tema terang" : "Pilih tema gelap") : (dark ? "Switch to light mode" : "Switch to dark mode")}
     >
       {dark ? <Sun className="size-[18px]" /> : <Moon className="size-[18px]" />}
     </Button>
