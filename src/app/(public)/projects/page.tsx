@@ -9,6 +9,7 @@ import {
   localeFromValue,
   publicPath,
 } from "@/lib/content/public-routes";
+import { WorkTitleTransition } from "@/components/motion/work-title-transition";
 import { EditorialReveal } from "@/components/motion/editorial-reveal";
 import { ArrowUpRight, MagnifyingGlass } from "@phosphor-icons/react/dist/ssr";
 import type { PublicWork } from "@/lib/content/public-content";
@@ -88,8 +89,8 @@ function ExhibitionCard({ item, locale, index, featured }: {
         {item.role ? <span>{item.role}</span> : null}
       </div>
       <h3 className={styles.projectTitle}>
-        <Link href={publicPath(locale, `/work/${item.slug}`)} hrefLang={locale} className={styles.projectLink}>
-          <span>{item.title}</span><ArrowUpRight weight="bold" aria-hidden="true" />
+        <Link href={publicPath(locale, `/work/${item.slug}`)} hrefLang={locale} className={styles.projectLink} transitionTypes={["folio-project"]}>
+          <WorkTitleTransition slug={item.slug}><span>{item.title}</span></WorkTitleTransition><ArrowUpRight weight="bold" aria-hidden="true" />
         </Link>
       </h3>
       {item.summary ? <p className={styles.summary}>{item.summary}</p> : null}

@@ -1,3 +1,4 @@
+import "./public-motion.css";
 import { getSiteCopy } from "@/lib/content/site-content-server";
 import {
   getPublicInsights,

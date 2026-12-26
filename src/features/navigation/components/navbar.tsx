@@ -133,10 +133,8 @@ export function Navbar({
                       layoutId="public-nav-active"
                       className="absolute inset-x-3 bottom-1 h-px bg-primary"
                       transition={{
-                        type: "spring",
-                        stiffness: 420,
-                        damping: 34,
-                        mass: 0.7,
+                        duration: 0.18,
+                        ease: [0.22, 1, 0.36, 1],
                       }}
                     />
                   )
@@ -211,7 +209,7 @@ export function Navbar({
             <SheetContent
               side="right"
               showCloseButton={false}
-              className="w-[min(92vw,360px)] overflow-y-auto p-0"
+              className="w-[min(92vw,360px)] overflow-y-auto p-0 duration-[220ms] ease-[cubic-bezier(.22,1,.36,1)]"
             >
               <SheetHeader className="relative border-b border-border px-5 py-5 pr-16 text-left">
                 <SheetTitle className="font-display text-xl leading-tight">{siteName}</SheetTitle>

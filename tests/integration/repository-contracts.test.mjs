@@ -562,11 +562,15 @@ test("public route motion does not delay navigation and honors reduced motion", 
   const reveal = read("src/components/motion/editorial-reveal.tsx");
   const css = read("src/styles/globals.css");
 
-  assert.match(transition, /useReducedMotion/);
-  assert.doesNotMatch(transition, /mode="wait"|AnimatePresence|exit=/);
-  assert.match(reveal, /whileInView/);
-  assert.match(reveal, /once: true/);
-  assert.match(reveal, /useReducedMotion/);
+  const publicMotion = read("src/app/(public)/public-motion.css");
+  const title = read("src/components/motion/work-title-transition.tsx");
+  assert.match(transition, /prefers-reduced-motion: reduce/);
+  assert.match(transition, /animation.cancel\(\)/);
+  assert.doesNotMatch(transition, /key=\{pathname\}|mode="wait"|AnimatePresence|exit=/);
+  assert.doesNotMatch(reveal, /whileInView|opacity:\s*0/);
+  assert.match(reveal, /return <div className=\{className\}>\{children\}<\/div>/);
+  assert.match(title, /ViewTransition[\s\S]*default="none" share="folio-project-title"/);
+  assert.match(publicMotion, /prefers-reduced-motion: reduce/);
   assert.match(css, /prefers-reduced-motion: reduce/);
 });
 

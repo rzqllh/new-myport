@@ -1,5 +1,6 @@
 /* eslint-disable @next/next/no-img-element */
 import { Fragment } from "react";
+import { WorkTitleTransition } from "@/components/motion/work-title-transition";
 import Link from "next/link";
 import { ArrowLeft, ArrowRight, ArrowUpRight } from "@phosphor-icons/react/dist/ssr";
 import type { PublicEvidence, PublicWork } from "@/lib/content/public-content";
@@ -71,7 +72,7 @@ function WorkTeaser({ item, locale }: { item: PublicWork; locale: Locale }) {
   const image = capture ? responsiveImageProps(capture.url, [480, 640, 960]) : null;
   return (
     <article className={styles.teaser}>
-      <Link className={styles.teaserLink} href={publicPath(locale, `/work/${item.slug}`)} aria-label={item.title}>
+      <Link className={styles.teaserLink} href={publicPath(locale, `/work/${item.slug}`)} aria-label={item.title} transitionTypes={["folio-project"]}>
         {image && capture ? (
           <div className={styles.teaserMedia} aria-hidden="true">
             <img src={image.src} srcSet={image.srcSet} sizes="(min-width: 1024px) 400px, 90vw" alt="" loading="lazy" decoding="async" />
@@ -80,7 +81,7 @@ function WorkTeaser({ item, locale }: { item: PublicWork; locale: Locale }) {
         {!item.cover && capture?.caption ? <p className={styles.teaserCaption}>{capture.caption}</p> : null}
         <div className={styles.teaserText}>
           <div>
-            <h3>{item.title}</h3>
+            <WorkTitleTransition slug={item.slug}><h3>{item.title}</h3></WorkTitleTransition>
             {item.summary ? <p>{item.summary}</p> : null}
           </div>
           <ArrowRight aria-hidden="true" size={20} />
@@ -190,13 +191,13 @@ export function CaseStudyDetail({
     <article className={styles.caseStudy} lang={locale}>
       <header className={styles.shell}>
         <div className={styles.topline}>
-          <Link href={publicPath(locale, "/work")} className={styles.backlink}>
+          <Link href={publicPath(locale, "/work")} className={styles.backlink} transitionTypes={["folio-project"]}>
             <ArrowLeft aria-hidden="true" size={16} />{ui.allWork}
           </Link>
           <span className={styles.category}>{category(work.discipline, locale)} / {category(work.workType, locale)}</span>
         </div>
         <div className={styles.masthead}>
-          <h1><EditorialTitle title={work.title} /></h1>
+          <WorkTitleTransition slug={work.slug}><h1><EditorialTitle title={work.title} /></h1></WorkTitleTransition>
           {work.summary ? <p className={styles.deck}>{work.summary}</p> : null}
           {(work.role || period || work.technologies.length) ? (
             <dl className={styles.metadata}>
@@ -259,7 +260,7 @@ export function CaseStudyDetail({
           <div className={styles.shell}>
             <div className={styles.exploreHead}>
               <h2>{copy.more}</h2>
-              <Link href={publicPath(locale, "/work")} className={styles.backlink}>{copy.all}<ArrowRight aria-hidden="true" size={16} /></Link>
+              <Link href={publicPath(locale, "/work")} className={styles.backlink} transitionTypes={["folio-project"]}>{copy.all}<ArrowRight aria-hidden="true" size={16} /></Link>
             </div>
             <div className={styles.relatedGrid} data-count={related.length}>
               {related.map(item => <WorkTeaser item={item} key={item.id} locale={locale} />)}

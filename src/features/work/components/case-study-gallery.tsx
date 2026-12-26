@@ -47,12 +47,17 @@ export function CaseStudyGallery({
   const dialog = useRef<HTMLDialogElement>(null);
   const trigger = useRef<HTMLButtonElement | null>(null);
   const [active, setActive] = useState<number | null>(null);
+  const [direction, setDirection] = useState(0);
+  const gesture = useRef<{ x: number; y: number; time: number; id: number } | null>(null);
 
   if (!media.length) return null;
 
   const current = active === null ? null : media[active];
   const describe = (item: PublicMedia, index: number) => item.alt.trim() || item.caption || `${projectTitle}, ${labels.image.toLowerCase()} ${index + 1}`;
-  const move = (direction: number) => setActive(index => index === null ? null : (index + direction + media.length) % media.length);
+  const move = (step: number) => {
+    setDirection(step);
+    setActive(index => index === null ? null : (index + step + media.length) % media.length);
+  };
 
   return (
     <div className={styles.gallery} data-hero={hero || undefined} data-count={media.length} data-portrait={media.every(item => item.role === "editorial-screenshot-portrait") || undefined} data-mixed={media.length > 1 && media.some(item => item.role === "editorial-screenshot-portrait") && media.some(item => item.role !== "editorial-screenshot-portrait") || undefined}>
@@ -66,6 +71,7 @@ export function CaseStudyGallery({
               aria-label={`${labels.view}: ${name}`}
               onClick={event => {
                 trigger.current = event.currentTarget;
+                setDirection(0);
                 setActive(index);
                 dialog.current?.showModal();
               }}
@@ -82,8 +88,8 @@ export function CaseStudyGallery({
         className={styles.dialog}
         aria-label={labels.view}
         onClose={() => {
-          setActive(null);
-          trigger.current?.focus();
+          gesture.current = null;
+          trigger.current?.focus({ preventScroll: true });
         }}
         onKeyDown={event => {
           if (media.length < 2) return;
@@ -92,13 +98,31 @@ export function CaseStudyGallery({
         }}
       >
         <div className={styles.dialogHeader}>
-          <span>{active === null ? "" : `${active + 1} / ${media.length}`}</span>
+          <span aria-live="polite">{active === null ? "" : `${active + 1} / ${media.length}`}</span>
           <button type="button" className={styles.control} onClick={() => dialog.current?.close()} aria-label={labels.close} autoFocus><X size={23} /></button>
         </div>
         {current && active !== null ? (
           <div className={styles.dialogBody}>
-            <div className={styles.dialogImage}>
+            <div className={styles.dialogImage} data-swipe={media.length > 1 || undefined}
+              onPointerDown={event => {
+                if (event.pointerType !== "touch" || media.length < 2) return;
+                gesture.current = { x: event.clientX, y: event.clientY, time: performance.now(), id: event.pointerId };
+              }}
+              onPointerCancel={() => { gesture.current = null; }}
+              onPointerUp={event => {
+                const start = gesture.current;
+                gesture.current = null;
+                if (!start || event.pointerId !== start.id) return;
+                const dx = event.clientX - start.x, dy = event.clientY - start.y;
+                const velocity = Math.abs(dx) / Math.max(1, performance.now() - start.time);
+                if (Math.abs(dx) > Math.abs(dy) * 1.35 && (Math.abs(dx) >= 52 || (Math.abs(dx) >= 20 && velocity >= .35))) {
+                  move(dx < 0 ? 1 : -1);
+                }
+              }}
+            >
+              <div key={current.id} className={styles.dialogFrame} data-direction={direction > 0 ? "next" : direction < 0 ? "previous" : "none"}>
               <MediaImage unavailable={labels.unavailable} key={current.id} media={current} alt={describe(current, active)} sizes="90vw" priority />
+              </div>
             </div>
             {current.caption ? <p className={styles.dialogCaption}>{current.caption}</p> : null}
           </div>
