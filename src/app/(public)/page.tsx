@@ -21,6 +21,7 @@ import {
 import { responsiveImageProps } from "@/lib/content/public-image";
 import { buttonVariants } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
+import { WorkTitleTransition } from "@/components/motion/work-title-transition";
 import { EditorialReveal } from "@/components/motion/editorial-reveal";
 import { getCaseStudyEvidence } from "@/features/work";
 import type { Locale } from "@/types/content";
@@ -63,8 +64,8 @@ function LandingWork({ item, index, locale }: { item: PublicWork; index: number;
       ) : null}
       <div className={styles.workCopy}>
         <h3 className={styles.workTitle}>
-          <Link href={publicPath(locale, `/work/${item.slug}`)} className={styles.workTitleLink}>
-            <span className={styles.workTitleText}>{item.title}</span><ArrowUpRight aria-hidden="true" className={styles.workArrow} />
+          <Link href={publicPath(locale, `/work/${item.slug}`)} className={styles.workTitleLink} transitionTypes={["folio-project"]}>
+            <WorkTitleTransition slug={item.slug}><span className={styles.workTitleText}>{item.title}</span></WorkTitleTransition><ArrowUpRight aria-hidden="true" className={styles.workArrow} />
           </Link>
         </h3>
         {item.role ? <p className={styles.workRole}>{item.role}</p> : null}
@@ -196,7 +197,7 @@ export default async function HomePage({ searchParams }: Props) {
             </figure>
             <p className={styles.featureKicker}>{locale === "id" ? "Karya pilihan" : "Featured project"}</p>
             <h2 className={styles.featureTitle}>
-              <Link href={publicPath(locale, `/work/${feature.slug}`)}>{feature.title}<ArrowUpRight aria-hidden="true" /></Link>
+              <Link href={publicPath(locale, `/work/${feature.slug}`)} transitionTypes={["folio-project"]}><WorkTitleTransition slug={feature.slug}><span>{feature.title}</span></WorkTitleTransition><ArrowUpRight aria-hidden="true" /></Link>
             </h2>
           </article>
         ) : (

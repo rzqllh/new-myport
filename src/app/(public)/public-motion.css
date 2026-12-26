@@ -1,0 +1,25 @@
+/* The public archive uses native GET for filter URLs. Browsers that support
+   cross-document view transitions can retain continuity without intercepting it. */
+@view-transition { navigation: auto; }
+
+::view-transition-old(root) { animation: folio-root-out 120ms ease-out both; }
+::view-transition-new(root) { animation: folio-root-in 180ms cubic-bezier(.22,1,.36,1) both; }
+::view-transition-group(.folio-project-title) {
+  animation-duration: 240ms;
+  animation-timing-function: cubic-bezier(.22,1,.36,1);
+}
+::view-transition-old(.folio-project-title), ::view-transition-new(.folio-project-title) {
+  animation-duration: 180ms;
+  animation-timing-function: ease-out;
+}
+html:active-view-transition-type(folio-project) ::view-transition-old(root),
+html:active-view-transition-type(folio-project) ::view-transition-new(root) { animation: none; }
+@keyframes folio-root-out { to { opacity: .78; } }
+@keyframes folio-root-in { from { opacity: .86; } to { opacity: 1; } }
+
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) {
+    animation-duration: .01ms !important;
+    animation-delay: 0ms !important;
+  }
+}
