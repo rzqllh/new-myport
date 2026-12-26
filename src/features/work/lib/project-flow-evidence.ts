@@ -143,19 +143,59 @@ const flows: Record<string, readonly Flow[]> = {
 
 // Second views isolate technical data boundaries from the user-facing journeys above.
 flows.yomirra = [...flows.yomirra,
-  ['system',t('Catalog, account data and offline pages remain separate','Katalog, data akun, dan halaman offline tetap terpisah'),t('Source architecture at 1fb45ee: catalog index can report unavailable, account sync checks ownership, and completed page cache remains source-specific. No active production mode is asserted.','Arsitektur kode 1fb45ee: indeks katalog dapat melaporkan tidak tersedia, sinkronisasi akun memeriksa pemilik, dan cache halaman selesai tetap spesifik sumber. Tidak mengklaim mode produksi aktif.'),[
-    ['catalog',t('Discovery service','Layanan penelusuran'),[['query',t('Catalog API','API katalog'),t('Validate filters and source selection','Validasi filter dan pilihan sumber'),i],['index',t('Catalog index','Indeks katalog'),t('Results or explicit unavailable response','Hasil atau respons tidak tersedia eksplisit'),i]]],
-    ['account',t('Account boundary','Batas akun'),[['local',t('Local reading state','Status baca lokal'),t('Guest changes stay device-only','Perubahan tamu tetap di perangkat'),i],['owner',t('Owner revision check','Pemeriksaan revisi pemilik'),t('Check expected Firebase user before write','Periksa pengguna Firebase sebelum tulis'),i],['firestore',t('Account library','Pustaka akun'),t('Source-aware Firestore saved-title record','Catatan judul tersimpan Firestore sesuai sumber'),i]]],
-    ['offline',t('Downloaded media','Media terunduh'),[['pages',t('Source chapter page requests','Permintaan halaman bab dari sumber'),t('Fetch source/chapter-specific images','Ambil gambar spesifik sumber/bab'),i],['cache',t('Browser page cache','Cache halaman browser'),t('Reuse completed cached pages','Gunakan ulang halaman cache yang selesai'),i]]],
-  ],[['query','index','data'],['local','owner','control'],['owner','firestore','data',t('Matching account','Akun cocok')],['pages','cache','data']]],
+  ['system',t('Discovery, reading and account boundaries','Batas penelusuran, baca, dan akun'),t('Source at 1fb45ee. The configured catalog index can report unavailable; source search caches complete results only. Account ownership is checked, while completed downloads stay browser-local. No production availability claim.','Kode 1fb45ee. Indeks katalog terkonfigurasi dapat melaporkan tidak tersedia; pencarian sumber hanya menyimpan hasil lengkap. Kepemilikan akun diperiksa, unduhan selesai tetap lokal di browser. Bukan klaim ketersediaan produksi.'),[
+    ['client',t('Reader experience · browser / PWA','Pengalaman pembaca · browser / PWA'),[
+      ['discovery',t('Discovery','Penelusuran'),t('Catalog and filters','Katalog dan filter'),i],
+      ['search',t('Source search','Pencarian sumber'),t('Multi-source query','Kueri multisumber'),i],
+      ['library',t('Reading library','Pustaka baca'),t('Saved and history','Simpan dan riwayat'),i],
+      ['download',t('Chapter download','Unduh bab'),t('Source-specific pages','Halaman spesifik sumber'),i],
+    ]],
+    ['api',t('Next.js APIs & providers','API Next.js dan provider'),[
+      ['query',t('Catalog API','API katalog'),t('Validate catalog request','Validasi permintaan katalog'),i],
+      ['index',t('Catalog index','Indeks katalog'),t('Configured SQLite or Turso','SQLite atau Turso terkonfigurasi'),i],
+      ['route',t('Search API','API pencarian'),t('Multi-source execution','Eksekusi multisumber'),i],
+      ['redis',t('Redis cache','Cache Redis'),t('Cache lookup','Pemeriksaan cache'),i],
+      ['adapters',t('Source adapters','Adapter sumber'),t('Per-source request','Permintaan per sumber'),i],
+    ]],
+    ['results',t('Result handling','Penanganan hasil'),[
+      ['catalog_result',t('Catalog response','Respons katalog'),t('Results or explicit unavailable','Hasil atau tidak tersedia'),i],
+      ['canonical',t('Canonical results','Hasil kanonis'),t('Aggregate and deduplicate','Gabung dan deduplikasi'),i],
+      ['settled',t('Source outcomes','Hasil per sumber'),t('Promise.allSettled','Promise.allSettled'),i],
+      ['pages',t('Chapter pages','Halaman bab'),t('Fetch source media','Ambil media sumber'),i],
+    ]],
+    ['storage',t('Library and offline · verified account / local','Pustaka dan offline · akun terverifikasi / lokal'),[
+      ['local',t('Browser state','Status browser'),t('Guest library stays local','Pustaka tamu tetap lokal'),i],
+      ['owner',t('Owner revision check','Cek revisi pemilik'),t('Verify Firebase user','Verifikasi pengguna Firebase'),i],
+      ['firestore',t('Firestore','Firestore'),t('Source-aware account library','Pustaka akun sesuai sumber'),i],
+      ['cache',t('Cache Storage','Cache Storage'),t('Completed chapter pages','Halaman bab yang selesai'),i],
+    ]],
+  ],[['discovery','query','data'],['query','index','data'],['index','catalog_result','data'],['search','route','data'],['route','redis','control',t('Lookup','Cari cache')],['redis','adapters','fallback',t('Miss','Miss')],['adapters','settled','data'],['settled','canonical','data'],['redis','canonical','data',t('Hit','Cache tersedia')],['canonical','redis','control',t('Complete only','Hanya lengkap')],['library','local','control'],['local','owner','control'],['owner','firestore','data',t('Verified','Terverifikasi')],['download','pages','data'],['pages','cache','data']]],
 ];
 
 flows.lumina = [...flows.lumina,
-  ['system',t('Data boundaries behind the project workspace','Batas data di balik ruang kerja proyek'),t('Source at 130bf73 uses Supabase feature APIs and workspace/project-scoped records. RLS policies are present in the migration, not a claim of a verified production deployment or D1 migration.','Kode 130bf73 memakai API fitur Supabase dan record berlingkup workspace/proyek. Kebijakan RLS tersedia di migrasi, bukan klaim deployment produksi terverifikasi atau migrasi D1.'),[
-    ['client',t('React application','Aplikasi React'),[['route',t('Project detail route','Route detail proyek'),t('Sections share project context','Bagian berbagi konteks proyek'),i],['scope',t('Workspace and project IDs','ID workspace dan proyek'),t('Scope passed into feature API calls','Lingkup diteruskan ke panggilan API fitur'),i]]],
-    ['features',t('Feature API modules','Modul API fitur'),[['brief',t('Brief API','API brief'),t('Nested sections and fields','Bagian dan field bertingkat'),i],['delivery',t('Deliverable API','API hasil pekerjaan'),t('Items and revision rows','Item dan record revisi'),i],['finance',t('Finance API','API keuangan'),t('Payments and expense records','Catatan pembayaran dan pengeluaran'),i]]],
-    ['store',t('Supabase data layer','Lapisan data Supabase'),[['policy',t('Workspace membership RLS','RLS keanggotaan workspace'),t('Migration defines membership checks','Migrasi mendefinisikan pemeriksaan anggota'),i],['rows',t('Scoped relational records','Record relasional berlingkup'),t('Shared project ID links feature records','ID proyek bersama menghubungkan record fitur'),i]]],
-  ],[['route','scope'],['scope','brief','data'],['scope','delivery','data'],['scope','finance','data'],['brief','policy','data'],['delivery','policy','data'],['finance','policy','data'],['policy','rows','control']]],
+  ['system',t('Workspace data model','Model data workspace'),t('Source at 130bf73. React project context scopes Supabase feature API calls. Membership RLS is present in migrations, not a claim about verified production authentication or a D1 migration.','Kode 130bf73. Konteks proyek React membatasi panggilan API fitur Supabase. RLS keanggotaan tersedia di migrasi, bukan klaim autentikasi produksi terverifikasi atau migrasi D1.'),[
+    ['client',t('Client & session · React / Vite','Klien dan sesi · React / Vite'),[
+      ['creative',t('Creative','Kreator'),t('Project workspace','Ruang kerja proyek'),i],
+      ['route',t('React workspace','Workspace React'),t('Project detail route','Route detail proyek'),i],
+      ['auth',t('Supabase Auth','Supabase Auth'),t('Session context','Konteks sesi'),i],
+      ['scope',t('Workspace context','Konteks workspace'),t('Bootstrap RPC; scoped IDs','RPC bootstrap; ID lingkup'),i],
+    ]],
+    ['features',t('Scoped feature APIs · Supabase JS client','API fitur berlingkup · klien Supabase JS'),[
+      ['projects',t('Projects & sessions','Proyek dan sesi'),t('Workflow','Alur kerja'),i],
+      ['brief',t('Briefs','Brief'),t('Sections and fields','Bagian dan field'),i],
+      ['delivery',t('Deliverables','Hasil pekerjaan'),t('Items and revisions','Item dan revisi'),i],
+      ['finance',t('Payments & expenses','Pembayaran dan pengeluaran'),t('Project finance','Keuangan proyek'),i],
+    ]],
+    ['policy',t('Database access · Postgres RLS','Akses database · RLS Postgres'),[
+      ['membership',t('Membership policy','Kebijakan keanggotaan'),t('Authenticated user; workspace/project scope','Pengguna terautentikasi; lingkup workspace/proyek'),i],
+    ]],
+    ['store',t('Relational storage · shared project ID','Penyimpanan relasional · ID proyek bersama'),[
+      ['project_rows',t('Projects / sessions','Proyek / sesi'),t('Foreign key linkage','Relasi foreign key'),i],
+      ['brief_rows',t('Brief tables','Tabel brief'),t('Project-owned rows','Record milik proyek'),i],
+      ['delivery_rows',t('Deliverables','Hasil pekerjaan'),t('Revision linkage','Relasi revisi'),i],
+      ['finance_rows',t('Payments / expenses','Pembayaran / pengeluaran'),t('Workspace scoped','Lingkup workspace'),i],
+    ]],
+  ],[['creative','route'],['route','auth','control'],['auth','scope','control',t('Session','Sesi')],['scope','projects','control'],['scope','brief','control'],['scope','delivery','control'],['scope','finance','control'],['projects','membership','data',t('Scoped CRUD','CRUD lingkup')],['brief','membership','data'],['delivery','membership','data'],['finance','membership','data',t('Scoped CRUD','CRUD lingkup')],['membership','project_rows','data'],['membership','brief_rows','data'],['membership','delivery_rows','data'],['membership','finance_rows','data']]],
 ];
 
 flows['mawmaw-interior'] = [...flows['mawmaw-interior'],

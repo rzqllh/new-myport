@@ -30,7 +30,7 @@ export function projectFlowArrow(
   to: FlowPosition,
   lanes: readonly FlowBox[],
   boardWidth: number,
-  anchors: { from?: number; to?: number } = {},
+  anchors: { from?: number; to?: number; channel?: number } = {},
 ): FlowArrow {
   const firstLane = lanes[from.laneIndex];
   const lastLane = lanes[to.laneIndex];
@@ -38,6 +38,7 @@ export function projectFlowArrow(
   const fx = centerX(from) + offset(anchors.from ?? 0, from.right - from.left);
   const tx = centerX(to) + offset(anchors.to ?? 0, to.right - to.left);
   const shortLabel = Boolean(edge.label && edge.label.length <= 22);
+  const channel = anchors.channel ?? 0;
   if (from.laneIndex === to.laneIndex) {
     if (Math.abs(from.nodeIndex - to.nodeIndex) === 1) {
       const forward = tx > fx;
@@ -46,7 +47,7 @@ export function projectFlowArrow(
       const y1 = centerY(from) + offset(anchors.from ?? 0, from.bottom - from.top);
       const y2 = centerY(to) + offset(anchors.to ?? 0, to.bottom - to.top);
       const mid = (a + b) / 2;
-      return { d: path([a, y1], [mid, y1], [mid, y2], [b, y2]), labelX: mid, labelY: Math.min(y1, y2) - 8, showLabel: false };
+      return { d: path([a, y1], [mid, y1], [mid, y2], [b, y2]), labelX: mid, labelY: Math.min(y1, y2) - 8, showLabel: shortLabel && Math.abs(b - a) >= (edge.label?.length ?? 0) * 5 + 7 };
     }
     const y = Math.min(from.top, to.top) - 10;
     return { d: path([fx, from.top], [fx, y], [tx, y], [tx, to.top - 4]), labelX: (fx + tx) / 2, labelY: y - 5, showLabel: shortLabel };
@@ -57,10 +58,11 @@ export function projectFlowArrow(
   const leave = down ? firstLane.bottom + 10 : firstLane.top - 10;
   const enter = down ? lastLane.top - 10 : lastLane.bottom + 10;
   if (Math.abs(from.laneIndex - to.laneIndex) === 1) {
-    const y = (leave + enter) / 2;
+    const y = (leave + enter) / 2 + Math.max(-8, Math.min(8, channel));
     return { d: path([fx, start], [fx, y], [tx, y], [tx, finish]), labelX: (fx + tx) / 2, labelY: y - 5, showLabel: shortLabel && Math.abs(tx - fx) > 85 };
   }
   // Connections that skip a lane travel around the outer gutter of the board.
-  const gutter = (fx + tx) / 2 > boardWidth / 2 ? boardWidth - 5 : 5;
+  const inset = 5 + Math.max(0, Math.min(10, Math.abs(channel)));
+  const gutter = (fx + tx) / 2 > boardWidth / 2 ? boardWidth - inset : inset;
   return { d: path([fx, start], [fx, leave], [gutter, leave], [gutter, enter], [tx, enter], [tx, finish]), labelX: (fx + gutter) / 2, labelY: leave - 5, showLabel: shortLabel && Math.abs(fx - gutter) > 100 };
 }
