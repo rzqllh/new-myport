@@ -25,7 +25,8 @@ test("confirmed project flows have localized source-specific nodes and valid edg
         for (const lane of flow.lanes) {
           assert.ok(lane.label.trim() && !laneIds.has(lane.id), slug);
           laneIds.add(lane.id);
-          assert.ok(lane.nodes.length >= 2 && lane.nodes.length <= 5, slug);
+          assert.ok(lane.nodes.length >= 1 && lane.nodes.length <= 5, slug);
+          if (lane.nodes.length === 1) assert.equal(lane.id, "policy", slug);
           for (const node of lane.nodes) {
             assert.ok(node.label.trim() && !nodeIds.has(node.id), slug);
             nodeIds.add(node.id);
@@ -72,4 +73,19 @@ test("orthogonal arrows stay in row gaps and route skipped lanes via outer gutte
   const outer = projectFlowArrow(edge, first, skipped, lanes, 900);
   assert.match(outer.d, /L5\.0 120\.0 L5\.0 290\.0/);
   assert.match(outer.d, /L650\.0 321\.0$/);
+});
+
+test("Yomirra architecture exposes the cache miss, complete-result write and distinct local boundaries", () => {
+  const flow = getProjectFlows("yomirra", "en").find(flow => flow.kind === "system");
+  assert.ok(flow);
+  assert.ok(flow.edges.some(e => e.from === "redis" && e.to === "adapters" && e.kind === "fallback"));
+  assert.ok(flow.edges.some(e => e.from === "canonical" && e.to === "redis" && e.label === "Complete only"));
+  assert.ok(flow.edges.some(e => e.from === "owner" && e.to === "firestore"));
+  assert.ok(flow.edges.some(e => e.from === "pages" && e.to === "cache"));
+});
+test("Lumina membership RLS is the explicit fan-in and fan-out boundary", () => {
+  const flow = getProjectFlows("lumina", "en").find(flow => flow.kind === "system");
+  assert.ok(flow);
+  assert.equal(flow.edges.filter(e => e.to === "membership").length, 4);
+  assert.equal(flow.edges.filter(e => e.from === "membership").length, 4);
 });
