@@ -46,6 +46,33 @@ test.describe("public motion interactions", () => {
     await expect(opener).toBeFocused();
     await page.keyboard.press("Enter");
     await expect(dialog.getByRole("img", { name: "Fixture workspace overview" })).toBeVisible();
+    const geometry = await dialog.evaluate(element => {
+      const read = () => ({
+        rows: getComputedStyle(element).gridTemplateRows,
+        stage: (element.querySelector("[data-swipe]") as HTMLElement).offsetHeight,
+        height: (element as HTMLElement).offsetHeight,
+      });
+      const before = read();
+      (element as HTMLDialogElement).close();
+      const trigger = document.querySelector('[aria-label="View image: Fixture workspace overview"]');
+      const rect = trigger?.getBoundingClientRect();
+      const point = rect ? document.elementFromPoint(
+        Math.min(innerWidth - 1, Math.max(0, rect.left + rect.width / 2)),
+        Math.min(innerHeight - 1, Math.max(0, rect.top + rect.height / 2)),
+      ) : null;
+      return { before, after: read(), pointer: getComputedStyle(element).pointerEvents, open: (element as HTMLDialogElement).open, hit: trigger?.contains(point) ?? false };
+    });
+    expect(geometry.open).toBe(false);
+    expect(geometry.after.rows).toBe(geometry.before.rows);
+    expect(geometry.after.stage).toBe(geometry.before.stage);
+    expect(geometry.after.height).toBe(geometry.before.height);
+    expect(geometry.pointer).toBe("none");
+    expect(geometry.hit).toBe(true);
+    await expect(opener).toBeFocused();
+    await expect(dialog).toHaveCount(0);
+    // Retained closing snapshots cannot intercept a new press.
+    await opener.click();
+    await expect(dialog).toHaveCount(1);
     await page.keyboard.press("Escape");
     await expect(dialog).toHaveCount(0);
   });

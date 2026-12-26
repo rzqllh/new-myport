@@ -12,8 +12,8 @@
   animation-duration: 180ms;
   animation-timing-function: ease-out;
 }
-html:active-view-transition-type(folio-project) ::view-transition-old(root),
-html:active-view-transition-type(folio-project) ::view-transition-new(root) { animation: none; }
+html:active-view-transition-type(folio-project)::view-transition-old(root),
+html:active-view-transition-type(folio-project)::view-transition-new(root) { animation: none; }
 @keyframes folio-root-out { to { opacity: .78; } }
 @keyframes folio-root-in { from { opacity: .86; } to { opacity: 1; } }
 
