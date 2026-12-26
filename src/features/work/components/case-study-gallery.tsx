@@ -71,6 +71,11 @@ export function CaseStudyGallery({
               aria-label={`${labels.view}: ${name}`}
               onClick={event => {
                 trigger.current = event.currentTarget;
+                const rect = event.currentTarget.getBoundingClientRect();
+                const centre = rect.top + rect.height / 2;
+                if (centre < 80 || centre > window.innerHeight - 8) {
+                  event.currentTarget.scrollIntoView({ block: "center", behavior: "instant" });
+                }
                 setDirection(0);
                 setActive(index);
                 dialog.current?.showModal();

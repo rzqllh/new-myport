@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useSearchParams } from "next/navigation";
 import { useEffect, useState } from "react";
 import { motion, useReducedMotion } from "motion/react";
 import { List, MagnifyingGlass, X } from "@phosphor-icons/react";
@@ -59,6 +59,7 @@ export function Navbar({
   location,
 }: NavbarProps) {
   const pathname = usePathname();
+  const searchParams = useSearchParams();
   const prefersReducedMotion = useReducedMotion();
   const [searchOpen, setSearchOpen] = useState(false);
   const [searchReady, setSearchReady] = useState(false);
@@ -68,7 +69,7 @@ export function Navbar({
   const ui = PUBLIC_UI[locale];
   const homeHref = publicPath(locale, "/");
   const resumeHref = publicPath(locale, "/resume");
-  const localeHref = switchLocalePath(pathname);
+  const localeHref = switchLocalePath(pathname, searchParams);
   const monogram = siteName.trim().split(/\s+/).map((part) => part.at(0)).filter(Boolean).slice(0, 3).join("").toUpperCase();
 
   useEffect(() => {

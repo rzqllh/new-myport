@@ -44,6 +44,8 @@ test.describe("public motion interactions", () => {
     await page.keyboard.press("Escape");
     await expect(dialog).toHaveCount(0);
     await expect(opener).toBeFocused();
+    // Mimic a lazy-media/page-height shift that leaves the focused opener offscreen.
+    await opener.evaluate(element => { element.focus({ preventScroll: true }); window.scrollTo(0, 0); });
     await page.keyboard.press("Enter");
     await expect(dialog.getByRole("img", { name: "Fixture workspace overview" })).toBeVisible();
     const geometry = await dialog.evaluate(element => {

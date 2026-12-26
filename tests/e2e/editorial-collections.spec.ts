@@ -22,11 +22,34 @@ test.describe("editorial collections", () => {
     await expect(page.getByText("No projects match these filters.")).toBeVisible();
     await page.getByRole("link", { name: "Clear filters" }).click();
     await expect(page.getByRole("link", { name: "Yomirra", exact: true })).toBeVisible();
-    await page.goto("/id/work?type=tool&q=arcwrit");
+    await page.goto("/work?type=tool&q=arcwrit");
+    await page.getByRole("link", { name: "Bahasa Indonesia" }).filter({ visible: true }).click();
+    await expect(page).toHaveURL(/\/id\/work\?q=arcwrit&type=tool$/);
     await expect(page.getByRole("searchbox", { name: "Cari proyek" })).toHaveValue("arcwrit");
     await expect(page.getByRole("link", { name: "Arcwrit", exact: true })).toHaveAttribute("href", "/work/fixture-tool");
     await expect(page.locator("main article")).toHaveCount(1);
     await expect(page.locator("main article")).toHaveAttribute("lang", "en");
+  });
+
+  test("archive reserves evidence geometry while image is slow", async ({ page }) => {
+    let release!: () => void;
+    const hold = new Promise<void>(resolve => { release = resolve; });
+    await page.route("**/work-evidence/arcwrit-cli-1440.webp", async route => { await hold; await route.continue(); });
+    await page.goto("/work?type=tool", { waitUntil: "domcontentloaded" });
+    const article = page.locator("main article");
+    const image = article.locator("img");
+    const heading = article.getByRole("heading", { name: "Arcwrit" });
+    await expect(image).toHaveCount(1);
+    const before = await heading.boundingBox();
+    const imageBefore = await image.boundingBox();
+    release();
+    await expect.poll(() => image.evaluate((element: HTMLImageElement) => element.complete && element.naturalWidth > 0)).toBe(true);
+    const after = await heading.boundingBox();
+    expect(imageBefore!.height).toBeGreaterThan(100);
+    expect(Math.abs(before!.y - after!.y)).toBeLessThanOrEqual(2);
+    await page.getByRole("link", { name: /^All work/ }).click();
+    await page.goBack();
+    await expect(page.getByRole("heading", { name: "Arcwrit" })).toBeVisible();
   });
 
   test("legacy article exposes an honest Indonesian fallback and reading navigation", async ({ page }) => {

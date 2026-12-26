@@ -13,14 +13,14 @@ const words = {
     implemented: "In source", preview: "Preview", planned: "Planned",
     primary: "Sequence", data: "Data flow", control: "Control flow", fallback: "Fallback",
     connections: "Read connections", next: "Connects to", status: "Status", flow: "Flow key",
-    zoom: "Zoom diagram", fit: "Fit diagram", hint: "Zoom and swipe to inspect", board: "Scrollable project diagram", nodes: "Components and steps",
+    zoom: "Zoom diagram", fit: "Fit diagram", hint: "Zoom to inspect nodes, or read connections below", board: "Scrollable project diagram", nodes: "Components and steps",
   },
   id: {
     journey: "Alur pengguna", system: "Arsitektur kode", workflow: "Alur kerja", research: "Proses riset",
     implemented: "Ada di kode", preview: "Pratinjau", planned: "Rencana",
     primary: "Urutan", data: "Aliran data", control: "Aliran kontrol", fallback: "Cadangan",
     connections: "Baca hubungan", next: "Terhubung ke", status: "Status", flow: "Kunci alur",
-    zoom: "Perbesar diagram", fit: "Sesuaikan diagram", hint: "Perbesar dan geser untuk melihat", board: "Diagram proyek yang dapat digeser", nodes: "Komponen dan langkah",
+    zoom: "Perbesar diagram", fit: "Sesuaikan diagram", hint: "Perbesar untuk melihat node, atau baca hubungan di bawah", board: "Diagram proyek yang dapat digeser", nodes: "Komponen dan langkah",
   },
 } as const;
 const colors: Record<ProjectFlowEdgeKind, string> = {
@@ -158,7 +158,7 @@ export function ProjectFlowDiagram({ flow, locale }: { flow: ProjectFlow; locale
         ) : null}
       </figcaption>
       {fit < .995 ? <div className={styles.toolbar}><span>{t.hint}</span><button type="button" aria-pressed={zoomed} aria-controls={`${unique}-board`} onClick={toggleZoom}><ArrowSquareOut size={17} aria-hidden="true" />{zoomed ? t.fit : t.zoom}</button></div> : null}
-      <div ref={viewport} id={`${unique}-board`} className={styles.viewport} tabIndex={zoomed ? 0 : undefined} role="group" aria-label={t.board} data-zoomed={zoomed}>
+      <div ref={viewport} id={`${unique}-board`} className={styles.viewport} tabIndex={0} role="group" aria-label={t.board} data-zoomed={zoomed}>
         <div className={styles.canvas} style={{ width: width * scale, height: geometry ? geometry.height * scale : undefined }}>
           <div ref={board} className={styles.board} style={{ width, transform: `scale(${scale})` }}>
             {flow.lanes.map(lane => (
