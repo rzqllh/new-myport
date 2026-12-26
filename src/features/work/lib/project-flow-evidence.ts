@@ -169,7 +169,7 @@ flows.yomirra = [...flows.yomirra,
       ['firestore',t('Firestore','Firestore'),t('Source-aware account library','Pustaka akun sesuai sumber'),i],
       ['cache',t('Cache Storage','Cache Storage'),t('Completed chapter pages','Halaman bab yang selesai'),i],
     ]],
-  ],[['discovery','query','data'],['query','index','data'],['index','catalog_result','data'],['search','route','data'],['route','redis','control',t('Lookup','Cari cache')],['redis','adapters','fallback',t('Miss','Miss')],['adapters','settled','data'],['settled','canonical','data'],['redis','canonical','data',t('Hit','Cocok')],['canonical','redis','control',t('Complete only','Hanya lengkap')],['library','local','control'],['local','owner','control'],['owner','firestore','data',t('Verified','Terverifikasi')],['download','pages','data'],['pages','cache','data']]],
+  ],[['discovery','query','data'],['query','index','data'],['index','catalog_result','data'],['search','route','data'],['route','redis','control',t('Lookup','Cari cache')],['redis','adapters','fallback',t('Miss','Miss')],['adapters','settled','data'],['settled','canonical','data'],['redis','canonical','data',t('Hit','Cache tersedia')],['canonical','redis','control',t('Complete only','Hanya lengkap')],['library','local','control'],['local','owner','control'],['owner','firestore','data',t('Verified','Terverifikasi')],['download','pages','data'],['pages','cache','data']]],
 ];
 
 flows.lumina = [...flows.lumina,

@@ -82,6 +82,8 @@ test("Yomirra architecture exposes the cache miss, complete-result write and dis
   assert.ok(flow.edges.some(e => e.from === "canonical" && e.to === "redis" && e.label === "Complete only"));
   assert.ok(flow.edges.some(e => e.from === "owner" && e.to === "firestore"));
   assert.ok(flow.edges.some(e => e.from === "pages" && e.to === "cache"));
+  const localized = getProjectFlows("yomirra", "id").find(flow => flow.kind === "system");
+  assert.ok(localized?.edges.some(e => e.from === "redis" && e.to === "canonical" && e.label === "Cache tersedia"));
 });
 test("Lumina membership RLS is the explicit fan-in and fan-out boundary", () => {
   const flow = getProjectFlows("lumina", "en").find(flow => flow.kind === "system");

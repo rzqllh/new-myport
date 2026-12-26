@@ -69,6 +69,7 @@
 .statusDot { position:absolute; top:5px; right:5px; }
 .dot { border:1px solid var(--flow-planned); border-radius:50%; width:10px; height:10px; display:inline-flex; align-items:center; justify-content:center; color:var(--flow-paper); flex:0 0 10px; }
 [data-status="implemented"] > .dot { border-color:var(--flow-implemented); background:var(--flow-implemented); color:#fff; }
+:global(.dark) .diagram [data-status="implemented"] > .dot { color:var(--flow-paper); }
 [data-status="preview"] > .dot { border-color:var(--flow-preview); background:var(--flow-preview); box-shadow:inset 3px 0 var(--flow-paper); }
 [data-status="planned"] > .dot { color:var(--flow-planned); }
 .key { display:flex; flex-wrap:wrap; align-items:center; gap:.5rem 1rem; margin-top:.7rem; }
