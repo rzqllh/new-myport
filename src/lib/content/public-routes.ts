@@ -193,15 +193,19 @@ export function publicPath(locale: Locale, path: string) {
   return `/id${path}`;
 }
 
-export function switchLocalePath(pathname: string) {
+export function switchLocalePath(pathname: string, searchParams?: Pick<URLSearchParams, "getAll">) {
   const locale = localeFromPathname(pathname);
+  const englishPath = locale === "id" ? pathname.replace(/^\/id(?=\/|$)/, "") || "/" : pathname;
+  const target = publicPath(locale === "id" ? "en" : "id", englishPath);
+  if (englishPath !== "/work" || !searchParams) return target;
 
-  if (locale === "id") {
-    const englishPath = pathname.replace(/^\/id(?=\/|$)/, "");
-    return englishPath || "/";
+  const params = new URLSearchParams();
+  for (const key of ["q", "type"] as const) {
+    const values = searchParams.getAll(key);
+    if (values.length === 1 && values[0]) params.set(key, values[0].slice(0, key === "q" ? 120 : 64));
   }
-
-  return pathname === "/" ? "/id" : `/id${pathname}`;
+  const query = params.toString();
+  return target + (query ? `?${query}` : "");
 }
 
 export function alternateLanguages(

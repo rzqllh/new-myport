@@ -163,3 +163,7 @@ Reject copy if it has:
 - unnatural Indonesian caused by literal translation.
 
 The final copy should be understandable when read aloud.
+
+## Evidence refresh
+
+Case-study captures and architecture diagrams are source snapshots, not continuous production monitoring. Preserve the source revision, capture date when known, environment (live, local source build, isolated fixture, or historical preview), and test scope in the evidence record. Refresh a project after a material product or architecture release; verify the specific screen or relationship again before changing its caption. Never replace a dated or narrower claim with an unverified current-production claim. Use the CMS publication process for factual changes; do not bypass its approval with hardcoded copy.

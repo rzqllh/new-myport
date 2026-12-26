@@ -19,13 +19,16 @@
   border-radius: .55rem;
   cursor: zoom-in;
   min-height: 10rem;
+  aspect-ratio: 5 / 3;
+  max-height: 44rem;
 }
 .imageButton img {
-  position: relative;
+  position: absolute;
+  inset: 0;
   display: block;
   width: 100%;
-  height: auto;
-  max-height: 44rem;
+  height: 100%;
+  max-height: none;
   object-fit: contain;
   transition: scale 160ms cubic-bezier(.22,1,.36,1);
 }
@@ -156,7 +159,8 @@
   box-shadow: 0 8px 20px #0001;
 }
 .gallery[data-hero][data-portrait] .figure:nth-child(2) .imageButton { background: #211f1e; }
-.gallery .figure[data-portrait] .imageButton img { object-fit: contain; max-height: 40rem; }
+.gallery .figure[data-portrait] .imageButton { aspect-ratio: 3 / 5; max-height: 40rem; }
+.gallery .figure[data-portrait] .imageButton img { object-fit: contain; max-height: none; }
 .gallery[data-hero] .figure[data-portrait] .imageButton img { max-height: none; }
 @media (max-width: 40rem) {
   .gallery[data-hero][data-portrait] { grid-template-columns: repeat(2,minmax(0,1fr)); }

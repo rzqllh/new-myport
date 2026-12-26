@@ -177,7 +177,7 @@ export function CaseStudyDetail({
       <ProjectFlowDiagram flow={block.flow} locale={locale} />
     </section>
   ));
-  const showSectionIndex = titledSections.length >= 3;
+  const showSectionIndex = sectionLinks.length >= 3;
   const firstGroup = galleryAfter >= 0 && gallery.length > 3 ? gallery.slice(0, 2) : gallery;
   const remainingGroup = gallery.slice(firstGroup.length);
   const gallerySection = firstGroup.length ? (

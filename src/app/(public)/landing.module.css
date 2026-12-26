@@ -494,3 +494,12 @@
   .featureCanvasPaired { grid-template-columns: minmax(0,1fr) minmax(0,.27fr); align-items: end; gap: .7rem; }
   .featureCanvas .featureMobile { display: block; border: 1px solid rgb(255 255 255 / 25%); }
 }
+
+.featureSummary { max-width: 54ch; margin-top: .65rem; color: var(--muted-foreground); font-size: .9rem; line-height: 1.55; }
+.featureDesktop { aspect-ratio: 16 / 10; object-fit: contain; }
+.featureCanvas .featureMobile { aspect-ratio: 9 / 19.5; object-fit: contain; }
+@media (min-width: 62rem) {
+  .featureHero { padding-block: clamp(1.6rem, 3vw, 2.8rem) clamp(2rem, 3vw, 3rem); }
+  .featureHero .name { font-size: clamp(3rem, 5.1vw, 5.1rem); }
+  .featureHero .identity { align-self: start; }
+}

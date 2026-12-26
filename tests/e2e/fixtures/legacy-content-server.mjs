@@ -40,7 +40,7 @@ const projects = [
     tech_stack: ["Node.js", "JavaScript"],
     featured: false,
     sort_order: 3,
-    cover_url: null,
+    cover_url: "/work-evidence/arcwrit-cli-1440.webp",
   },
 ];
 

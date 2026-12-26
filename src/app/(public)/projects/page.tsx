@@ -70,18 +70,21 @@ function archiveHref(locale: Locale, query: string, type: string) {
   return publicPath(locale, "/work") + (suffix ? `?${suffix}` : "");
 }
 
+function getPreview(item: PublicWork, locale: Locale) {
+  return item.cover ?? getCaseStudyEvidence(item.slug, locale)[0];
+}
+
 function ExhibitionCard({ item, locale, index, featured }: {
   item: PublicWork; locale: Locale; index: number; featured: boolean;
 }) {
-  const media = item.cover ?? getCaseStudyEvidence(item.slug, locale)[0];
+  const media = getPreview(item, locale);
   const image = media ? responsiveImageProps(media.url, [640, 960, 1280]) : null;
   return (
-    <article lang={locale} className={styles.project}>
+    <article lang={locale} className={styles.project} data-visual={Boolean(media)}>
       {media && image ? (
         <figure className={styles.projectMedia}>
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img className={styles.evidencePreview} src={image.src} srcSet={image.srcSet} sizes="(min-width: 1024px) 50vw, (min-width: 640px) 50vw, 100vw" alt={media.alt} loading={featured && index === 0 ? "eager" : "lazy"} decoding="async" />
-          {media.caption ? <figcaption className={styles.caption}>{media.caption}</figcaption> : null}
         </figure>
       ) : null}
       <div className={styles.projectMeta}>
@@ -95,6 +98,7 @@ function ExhibitionCard({ item, locale, index, featured }: {
       </h3>
       {item.summary ? <p className={styles.summary}>{item.summary}</p> : null}
       {item.technologies.length ? <p className={styles.technology}>{item.technologies.join(" · ")}</p> : null}
+      {media?.caption ? <p className={styles.caption}>{media.caption}</p> : null}
     </article>
   );
 }
@@ -114,6 +118,10 @@ export default async function ProjectsPage({ searchParams }: Props) {
   const filtered = matchingWork(work, filters);
   const featured = filtered.filter((item) => item.featured);
   const more = filtered.filter((item) => !item.featured);
+  const featuredVisual = featured.filter(item => getPreview(item, contentLocale));
+  const featuredText = featured.filter(item => !getPreview(item, contentLocale));
+  const moreVisual = more.filter(item => getPreview(item, contentLocale));
+  const moreText = more.filter(item => !getPreview(item, contentLocale));
   const types = Array.from(new Set(work.map((item) => item.workType)));
   const activeFilters = filters.query !== "" || filters.type !== "all";
   const t = locale === "id" ? {
@@ -167,13 +175,15 @@ export default async function ProjectsPage({ searchParams }: Props) {
               {featured.length ? (
                 <section lang={contentLocale} className={styles.section}>
                   <h2 className={styles.sectionTitle}>{PUBLIC_UI[contentLocale].selectedWork}</h2>
-                  <div className={styles.exhibition}>{featured.map((item, index) => <ExhibitionCard key={item.id} item={item} locale={contentLocale} index={index} featured />)}</div>
+                  {featuredVisual.length ? <div className={styles.exhibition}>{featuredVisual.map((item, index) => <ExhibitionCard key={item.id} item={item} locale={contentLocale} index={index} featured />)}</div> : null}
+                  {featuredText.length ? <div className={styles.textIndex}>{featuredText.map((item, index) => <ExhibitionCard key={item.id} item={item} locale={contentLocale} index={index} featured />)}</div> : null}
                 </section>
               ) : null}
               {more.length ? (
                 <section lang={contentLocale} className={styles.section}>
                   <h2 className={styles.sectionTitle}>{contentLocale === "id" ? "Proyek lain" : "More projects"}</h2>
-                  <div className={styles.secondaryGrid}>{more.map((item, index) => <ExhibitionCard key={item.id} item={item} locale={contentLocale} index={index} featured={false} />)}</div>
+                  {moreVisual.length ? <div className={styles.secondaryGrid}>{moreVisual.map((item, index) => <ExhibitionCard key={item.id} item={item} locale={contentLocale} index={index} featured={false} />)}</div> : null}
+                  {moreText.length ? <div className={styles.textIndex}>{moreText.map((item, index) => <ExhibitionCard key={item.id} item={item} locale={contentLocale} index={index} featured={false} />)}</div> : null}
                 </section>
               ) : null}
             </EditorialReveal>

@@ -11,7 +11,8 @@ test.describe("editorial project detail", () => {
     await expect(page.locator("main")).toContainText("Technology");
     await expect(page.locator("main")).not.toContainText("Image unavailable");
     await expect(page.locator("main")).not.toContainText("Project scope diagram");
-    await expect(page.locator("main img")).toHaveCount(0);
+    await expect(page.getByRole("button", { name: /^View image:/ })).toHaveCount(0);
+    await expect(page.locator("main img")).toHaveCount(1); // Real related project cover, not invented case media.
     await expect(page.getByRole("heading", { name: "More work" })).toBeVisible();
     await expect(page.locator("main").getByRole("link", { name: "Lumina", exact: true })).toHaveAttribute("href", "/work/fixture-workspace");
   });

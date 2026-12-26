@@ -95,7 +95,7 @@ export async function generateMetadata({ searchParams }: Props): Promise<Metadat
   const canonical = publicPath(locale, "/");
 
   return {
-    title: copy["home.hero"].name,
+    title: { absolute: copy["home.hero"].name },
     description: copy["home.hero"].positioning,
     alternates: { canonical, languages: alternateLanguages("/") },
     openGraph: {
@@ -130,7 +130,7 @@ export default async function HomePage({ searchParams }: Props) {
   const feature = selectedWork.find(item => item.cover || getCaseStudyEvidence(item.slug, locale).length);
   const featureMedia = feature ? feature.cover ?? getCaseStudyEvidence(feature.slug, locale)[0] : null;
   const featureMobile = feature && !feature.cover
-    ? getCaseStudyEvidence(feature.slug, locale).find(media => media.role === "editorial-screenshot-portrait")
+    ? getCaseStudyEvidence(feature.slug, locale).find(media => media.url.endsWith("yomirra-home-mobile.webp")) ?? getCaseStudyEvidence(feature.slug, locale).find(media => media.role === "editorial-screenshot-portrait")
     : null;
   const featureImage = featureMedia ? responsiveImageProps(featureMedia.url, [640, 960, 1280]) : null;
   const remainingWork = selectedWork.filter(item => item.id !== feature?.id);
@@ -199,6 +199,7 @@ export default async function HomePage({ searchParams }: Props) {
             <h2 className={styles.featureTitle}>
               <Link href={publicPath(locale, `/work/${feature.slug}`)} transitionTypes={["folio-project"]}><WorkTitleTransition slug={feature.slug}><span>{feature.title}</span></WorkTitleTransition><ArrowUpRight aria-hidden="true" /></Link>
             </h2>
+            {feature.summary ? <p className={styles.featureSummary}>{feature.summary}</p> : null}
           </article>
         ) : (
           <div className={cn(styles.identityCover, !portrait && styles.identityTextOnly)}>
