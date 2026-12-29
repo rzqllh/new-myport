@@ -4,18 +4,29 @@ test.describe("public motion interactions", () => {
   test.skip(process.env.PORTFOLIO_LEGACY_FIXTURE !== "1", "Uses the isolated public content fixture");
 
   test("primary CTA keeps its hit target stable and honors reduced motion", async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: "no-preference" });
     await page.goto("/");
     const action = page.locator("[data-magnetic-cta]");
     const content = action.locator("span");
+    await page.evaluate(() => document.fonts.ready.then(() => undefined));
     await action.hover();
     const before = await action.boundingBox();
     if (!before) throw new Error("Missing primary CTA");
     const finePointer = await page.evaluate(() => matchMedia("(hover: hover) and (pointer: fine)").matches);
-    await page.mouse.move(before.x + before.width * .8, before.y + before.height * .8);
-    if (finePointer) {
-      await expect.poll(() => content.evaluate(node => getComputedStyle(node).transform)).not.toBe("none");
-      await expect.poll(() => content.evaluate(node => new DOMMatrix(getComputedStyle(node).transform).m41)).toBeGreaterThan(0);
-    }
+    expect(finePointer).toBe(true);
+    // Pointer movement can precede hydration. Poll fresh real input, not a stale transform.
+    await expect.poll(async () => {
+      await action.hover();
+      const bounds = await action.boundingBox();
+      if (!bounds) throw new Error("Missing primary CTA");
+      await page.mouse.move(bounds.x + bounds.width * .8, bounds.y + bounds.height * .8);
+      return content.evaluate(node => new Promise<number>(resolve => {
+        requestAnimationFrame(() => requestAnimationFrame(() => {
+          const transform = getComputedStyle(node).transform;
+          resolve(transform === "none" ? 0 : new DOMMatrix(transform).m41);
+        }));
+      }));
+    }).toBeGreaterThan(0);
     expect(await action.boundingBox()).toEqual(before);
     await page.emulateMedia({ reducedMotion: "reduce" });
     await expect.poll(() => content.evaluate(node => getComputedStyle(node).transform)).toBe("none");
