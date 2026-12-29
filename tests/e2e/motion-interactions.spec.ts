@@ -3,6 +3,27 @@ import { expect, test } from "@playwright/test";
 test.describe("public motion interactions", () => {
   test.skip(process.env.PORTFOLIO_LEGACY_FIXTURE !== "1", "Uses the isolated public content fixture");
 
+  test("primary CTA keeps its hit target stable and honors reduced motion", async ({ page }) => {
+    await page.goto("/");
+    const action = page.locator("[data-magnetic-cta]");
+    const content = action.locator("span");
+    await action.hover();
+    const before = await action.boundingBox();
+    if (!before) throw new Error("Missing primary CTA");
+    const finePointer = await page.evaluate(() => matchMedia("(hover: hover) and (pointer: fine)").matches);
+    await page.mouse.move(before.x + before.width * .8, before.y + before.height * .8);
+    if (finePointer) {
+      await expect.poll(() => content.evaluate(node => getComputedStyle(node).transform)).not.toBe("none");
+      await expect.poll(() => content.evaluate(node => new DOMMatrix(getComputedStyle(node).transform).m41)).toBeGreaterThan(0);
+    }
+    expect(await action.boundingBox()).toEqual(before);
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await expect.poll(() => content.evaluate(node => getComputedStyle(node).transform)).toBe("none");
+    await action.focus();
+    await page.keyboard.press("Enter");
+    await expect(page).toHaveURL(/\/work$/);
+  });
+
   test("project navigation keeps the reading surface mounted and restores history", async ({ page }) => {
     await page.addInitScript(() => {
       if (typeof document.startViewTransition !== "function") return;
