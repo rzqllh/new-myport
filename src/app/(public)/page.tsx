@@ -22,6 +22,7 @@ import { responsiveImageProps } from "@/lib/content/public-image";
 import { buttonVariants } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { WorkTitleTransition } from "@/components/motion/work-title-transition";
+import { MagneticLink } from "@/components/motion/magnetic-link";
 import { EditorialReveal } from "@/components/motion/editorial-reveal";
 import { getCaseStudyEvidence } from "@/features/work";
 import type { Locale } from "@/types/content";
@@ -173,9 +174,9 @@ export default async function HomePage({ searchParams }: Props) {
           <h1 id="landing-name" className={styles.name}>{hero.name}</h1>
           <p className={styles.positioning}>{hero.positioning}</p>
           <div className={styles.heroActions}>
-            <Link href={publicPath(locale, "/work")} className={cn(buttonVariants({ size: "lg" }), "min-h-12 px-5")}>
+            <MagneticLink href={publicPath(locale, "/work")} className={cn(buttonVariants({ size: "lg" }), "min-h-12 px-5")}>
               {hero.primary_cta}
-            </Link>
+            </MagneticLink>
             <Link href={publicPath(locale, "/resume")} className={cn(buttonVariants({ size: "lg", variant: "outline" }), "min-h-12 px-5")}>
               {hero.secondary_cta}
             </Link>

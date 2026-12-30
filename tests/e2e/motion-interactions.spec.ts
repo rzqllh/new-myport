@@ -3,6 +3,73 @@ import { expect, test } from "@playwright/test";
 test.describe("public motion interactions", () => {
   test.skip(process.env.PORTFOLIO_LEGACY_FIXTURE !== "1", "Uses the isolated public content fixture");
 
+  test("primary CTA keeps its hit target stable and honors reduced motion", async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: "no-preference" });
+    await page.goto("/");
+    const action = page.locator("[data-magnetic-cta]");
+    const content = action.locator("span");
+    await page.evaluate(() => document.fonts.ready.then(() => undefined));
+    await action.hover();
+    const finePointer = await page.evaluate(() => matchMedia("(hover: hover) and (pointer: fine)").matches);
+    expect(finePointer).toBe(true);
+    // Pointer movement can precede hydration. Poll fresh real input, not a stale transform.
+    await expect.poll(async () => {
+      await action.hover();
+      const bounds = await action.boundingBox();
+      if (!bounds) throw new Error("Missing primary CTA");
+      await page.mouse.move(bounds.x + bounds.width * .8, bounds.y + bounds.height * .8);
+      return content.evaluate(node => new Promise<number>(resolve => {
+        requestAnimationFrame(() => requestAnimationFrame(() => {
+          const transform = getComputedStyle(node).transform;
+          resolve(transform === "none" ? 0 : new DOMMatrix(transform).m41);
+        }));
+      }));
+    }).toBeGreaterThan(0);
+    // The first render can still shift the containing hero while images/fonts settle.
+    // Establish hydration above, then measure a neutral CTA in its own layout frame.
+    await page.mouse.move(0, 0);
+    await expect.poll(() => content.evaluate(node => {
+      const transform = getComputedStyle(node).transform;
+      const matrix = new DOMMatrix(transform === "none" ? undefined : transform);
+      return [matrix.m41, matrix.m42];
+    })).toEqual([0, 0]);
+    await action.evaluate(async node => {
+      const hero = node.closest("section");
+      if (!hero) throw new Error("Missing hero");
+      await Promise.all(Array.from(hero.querySelectorAll("img"), image => image.decode().catch(() => undefined)));
+      await document.fonts.ready;
+      for (let ancestor: Element | null = node; ancestor; ancestor = ancestor.parentElement) {
+        await Promise.all(ancestor.getAnimations().filter(animation => animation.playState === "running" &&
+          Number.isFinite(animation.effect?.getComputedTiming().endTime)).map(animation => animation.finished));
+      }
+    });
+    await action.hover();
+    const geometry = () => action.evaluate(node => {
+      const rect = node.getBoundingClientRect();
+      const sibling = node.nextElementSibling;
+      if (!sibling) throw new Error("Missing sibling CTA");
+      const control = sibling.getBoundingClientRect();
+      return {
+        x: rect.x - control.x, y: rect.y - control.y,
+        width: rect.width, height: rect.height,
+        controlWidth: control.width, controlHeight: control.height,
+      };
+    });
+    const before = await geometry();
+    const bounds = await action.boundingBox();
+    if (!bounds) throw new Error("Missing primary CTA");
+    await page.mouse.move(bounds.x + bounds.width * .8, bounds.y + bounds.height * .8);
+    await expect.poll(() => content.evaluate(node => new DOMMatrix(getComputedStyle(node).transform).m41)).toBeGreaterThan(0);
+    // Compare against the adjacent unmoved CTA: a common page/hero displacement
+    // must not be confused with movement of the magnetic button's own hitbox.
+    expect(await geometry()).toEqual(before);
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await expect.poll(() => content.evaluate(node => getComputedStyle(node).transform)).toBe("none");
+    await action.focus();
+    await page.keyboard.press("Enter");
+    await expect(page).toHaveURL(/\/work$/);
+  });
+
   test("project navigation keeps the reading surface mounted and restores history", async ({ page }) => {
     await page.addInitScript(() => {
       if (typeof document.startViewTransition !== "function") return;
